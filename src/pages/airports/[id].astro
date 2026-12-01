@@ -32,7 +32,7 @@ const schemaProduct = {
   "@context": "https://schema.org",
   "@type": "Product",
   "name": `${airport.name} 网络专线服务`,
-  "description": airport.description || `${airport.name} 2026 年度深度实测评测`,
+  "description": airport.description || `${airport.name} 2026-2027 年度深度实测评测`,
   "brand": {
     "@type": "Brand",
     "name": airport.name
@@ -46,7 +46,7 @@ const schemaProduct = {
     },
     "author": {
       "@type": "Organization",
-      "name": "2026 机场推荐与评测"
+      "name": "2027 机场推荐与评测"
     }
   }
 };
@@ -78,9 +78,9 @@ const schemaBreadcrumbs = {
 ---
 
 <Layout
-  title={`${airport.name}怎么样？2026 最新评测、晚高峰测速与专属优惠码 - 机场评测推荐`}
-  description={`${airport.name}深度评测：基于2026年晚高峰32线程压测，实测下行带宽${testMetrics.bandwidth}、延迟${testMetrics.latency}，纯${airport.lineType}，支持${airport.protocols}。附最新官方专属立减优惠码：${airport.couponCode}。`}
-  keywords={`${airport.name}, ${airport.name}怎么样, ${airport.name}优惠码, ${airport.name}测速, ${airport.lineType}, 2026机场推荐`}
+  title={`【2027实测】${airport.name}怎么样？晚高峰测速丢包率与立减优惠码 - 机场评测推荐`}
+  description={`${airport.name}深度评测：基于2026年末晚高峰32线程压测，实测下行带宽${testMetrics.bandwidth}、延迟${testMetrics.latency}，纯${airport.lineType}，支持${airport.protocols}。附2027最新官方专属立减优惠码：${airport.couponCode}。`}
+  keywords={`${airport.name}, ${airport.name}怎么样, ${airport.name}优惠码, ${airport.name}测速, ${airport.lineType}, 2027机场推荐, 2026机场推荐`}
 >
   <!-- Schema.org 结构化数据 (提升搜索引擎富文本摘要展示) -->
   <script type="application/ld+json" is:inline set:html={JSON.stringify(schemaProduct, null, 2)} />

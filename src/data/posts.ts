@@ -21,9 +21,21 @@ export const postCategories = [
 
 export const postList: PostItem[] = [
   {
+    id: "annual-airport-trends-guide",
+    slug: "annual-airport-trends-guide",
+    title: "2027 科学上网趋势与高性价比机场推荐前瞻：协议演进、专线成本与避坑白皮书",
+    desc: "2027 年度前瞻白皮书：复盘 2026 年末封锁态势，详解 VLESS Reality 与 Hysteria 2 协议演进、IEPL 专线成本走势及全场景选型矩阵。",
+    category: "avoid-pitfalls",
+    categoryName: "选型避坑",
+    categoryColor: "blue",
+    updatedAt: "2026-12-01",
+    readTime: "12 分钟",
+    featured: true
+  },
+  {
     id: "chatgpt-ai-network-guide",
     slug: "chatgpt-ai-network-guide",
-    title: "2026 ChatGPT 与 Claude 专用网络专线选型指南：告别封号与 Access Denied 终极方案",
+    title: "2026-2027 ChatGPT 与 Claude 专用网络专线选型指南：告别封号与 Access Denied 终极方案",
     desc: "AI 生产力必读：拆解 OpenAI 与 Claude 核心风控机制，详解原生双 ISP 住宅 IP 与 WebSocket 零丢包专线选型策略。",
     category: "avoid-pitfalls",
     categoryName: "选型避坑",
@@ -47,12 +59,12 @@ export const postList: PostItem[] = [
   {
     id: "2026-beginner-guide",
     slug: "2026-beginner-guide",
-    title: "2026 新手科学选购网络专线避坑指南：告别虚标与年付陷阱",
+    title: "2026-2027 新手科学选购网络专线避坑指南：告别虚标与年付陷阱",
     desc: "新手必读基准：深度拆解低价虚标套路、跑路小作坊特征，为什么坚持月付是最佳自保手段，以及如何制定合理的网络预算。",
     category: "avoid-pitfalls",
     categoryName: "选型避坑",
     categoryColor: "blue",
-    updatedAt: "2026-11-18",
+    updatedAt: "2026-12-01",
     readTime: "10 分钟",
     featured: true
   },
