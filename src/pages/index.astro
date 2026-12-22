@@ -1,10 +1,12 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import AirportCard from '../components/AirportCard.astro';
+import AirportSelector from '../components/AirportSelector.astro';
 import ComparisonTable from '../components/ComparisonTable.astro';
 import FAQ from '../components/FAQ.astro';
 import { airportList } from '../data/airports';
 import { postList } from '../data/posts';
+import { collectionScenes } from '../data/collections';
 
 const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -212,6 +214,21 @@ const schemaItemList = {
       <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md">
         按晚高峰 32 线程吞吐、科学上网节点抗抖动方差、原生 IP 解锁质量及客单价多维度综合评分加权排序。点击品牌名查阅独立测速报告，点击右侧按钮直达官网。
       </p>
+    </div>
+
+    <!-- 30秒智能选型器 + 场景专场快捷入口 -->
+    <AirportSelector />
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
+      {collectionScenes.map((scene) => (
+        <a
+          href={`${baseUrl}/collections/${scene.slug}/`}
+          class="p-4 rounded-2xl bg-white dark:bg-[#111625] border border-slate-200 dark:border-slate-800 hover:border-blue-500 transition-colors flex flex-col justify-between"
+        >
+          <span class="text-xs font-bold text-blue-600 dark:text-blue-400">{scene.badge}</span>
+          <span class="text-xs text-slate-600 dark:text-slate-400 mt-1.5 line-clamp-1">{scene.title}</span>
+        </a>
+      ))}
     </div>
 
     <!-- 品牌卡片列表 (AirportCard 内置 Base64 安全直达) -->

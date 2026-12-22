@@ -1,27 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import ArticleSeo from '../../components/ArticleSeo.astro';
 const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
-
-const articleSchema = {
-  "@context": "https://schema.org",
-  "@type": "TechArticle",
-  "headline": "Shadowrocket（小火箭）与 Android 移动端配置全攻略：从节点导入到规则分流",
-  "description": "2026 最新手机移动端科学上网完全手册：详解 iOS 平台 Shadowrocket（小火箭）美区下载、一键订阅导入、规则分流防国内断网，以及 Android 端 Clash Meta 耗电优化与后台长效保活全流程。",
-  "datePublished": "2026-11-24T08:00:00+08:00",
-  "dateModified": "2026-11-24T12:00:00+08:00",
-  "author": {
-    "@type": "Person",
-    "name": "资深网络工程评测组"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "机场评测推荐指南",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "https://mingxiaoxin1314-max.github.io/jichangtuijian/favicon.svg"
-    }
-  }
-};
 
 const howToSchema = {
   "@context": "https://schema.org",
@@ -80,13 +60,19 @@ const faqSchema = {
 ---
 
 <Layout
-  title="Shadowrocket（小火箭）与 Android 移动端配置全攻略：从节点导入到规则分流 - 机场评测推荐"
-  description="2026 最新手机移动端科学上网完全手册：详解 iOS 平台 Shadowrocket（小火箭）美区下载、一键订阅导入、规则分流防国内断网，以及 Android 端 Clash Meta 耗电优化与后台长效保活全流程。"
-  keywords="Shadowrocket小火箭教程, 小火箭配置教程2026, iOS科学上网设置, 安卓梯子客户端推荐, 小火箭分流规则, 小火箭后台保活耗电, 手机翻墙配置"
+  title="2027 Shadowrocket 小火箭与安卓配置全攻略"
+  description="2027 最新手机移动端科学上网完全手册：详解 iOS 平台 Shadowrocket（小火箭）美区下载、一键订阅导入、规则分流防国内断网，以及 Android 端 Clash Meta 耗电优化与后台长效保活全流程。"
+  keywords="Shadowrocket小火箭教程, 小火箭配置教程2027, iOS科学上网设置, 安卓梯子客户端推荐, 小火箭分流规则, 小火箭后台保活耗电, 手机翻墙配置"
   ogType="article"
 >
   <Fragment slot="head">
-    <script type="application/ld+json" is:inline set:html={JSON.stringify(articleSchema)} />
+    <ArticleSeo
+      headline="Shadowrocket（小火箭）与 Android 移动端配置全攻略：从节点导入到规则分流"
+      description="2027 最新手机移动端科学上网完全手册：详解 iOS 平台 Shadowrocket（小火箭）美区下载、一键订阅导入、规则分流防国内断网，以及 Android 端 Clash Meta 耗电优化与后台长效保活全流程。"
+      slug="shadowrocket-mobile-guide"
+      breadcrumbName="移动端配置指南"
+      datePublished="2026-11-24T08:00:00+08:00"
+    />
     <script type="application/ld+json" is:inline set:html={JSON.stringify(howToSchema)} />
     <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
   </Fragment>
@@ -268,6 +254,10 @@ const faqSchema = {
             <div class="text-xs text-blue-600 dark:text-blue-400 font-semibold mb-1">AI 生产力特刊</div>
             <div class="text-sm font-bold text-slate-900 dark:text-white line-clamp-2">ChatGPT 与 Claude 专用网络专线选型指南</div>
           </a>
+          <a href={`${baseUrl}/posts/subscription-terminal-troubleshooting/`} class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#111625] hover:border-blue-500 transition-colors block">
+            <div class="text-xs text-purple-600 dark:text-purple-400 font-semibold mb-1">订阅与排错</div>
+            <div class="text-sm font-bold text-slate-900 dark:text-white line-clamp-2">机场订阅更新失败与转换安全排错全解</div>
+          </a>
           <a href={`${baseUrl}/posts/2026-beginner-guide/`} class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#111625] hover:border-blue-500 transition-colors block">
             <div class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold mb-1">选型避坑必读</div>
             <div class="text-sm font-bold text-slate-900 dark:text-white line-clamp-2">2026 新手科学选购网络专线避坑指南</div>
@@ -279,13 +269,13 @@ const faqSchema = {
       <div class="mt-8 p-6 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white not-prose flex flex-col sm:flex-row items-center justify-between gap-4">
         <div>
           <div class="font-bold text-base">需要完美适配小火箭与安卓端的稳定专线？</div>
-          <div class="text-xs text-white/80 mt-1">查看 2026 年度一键导入 Shadowsocks / VLESS 的 9 大高速品牌排行。</div>
+          <div class="text-xs text-white/80 mt-1">查看 2027 年度一键导入 Shadowsocks / VLESS 的 9 大高速品牌排行。</div>
         </div>
         <a
           href={`${baseUrl}/#benchmark`}
           class="px-5 py-2.5 rounded-xl bg-white text-blue-600 hover:bg-slate-100 font-bold text-xs transition-colors shrink-0 shadow"
         >
-          查看 2026 移动专线榜单 →
+          查看 2027 移动专线榜单 →
         </a>
       </div>
     </article>

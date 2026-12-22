@@ -1,0 +1,106 @@
+---
+import Layout from '../layouts/Layout.astro';
+const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const logs = [
+  {
+    date: "2026 年 12 月 22 日",
+    version: "v2027.1-rc",
+    tag: "全站深度重构 & 实测复核",
+    items: [
+      "完成全部 9 家核心专线品牌的 2026 年末 32 线程晚高峰复测，补齐分时段延迟曲线（18:00-00:00）与客观优缺点清单。",
+      "上线「30 秒智能选型器」交互工具、6 组热门品牌横向 PK 对比页及 4 大垂直场景严选专场。",
+      "核验云界线（yjx888）、大佬云（dly888）、环球梯（HQ66）、神行加速（xs0077）最新可用优惠码与原生住宅 IP 状态。"
+    ]
+  },
+  {
+    date: "2026 年 12 月 01 日",
+    version: "v2026.12",
+    tag: "2027 行业前瞻白皮书发布",
+    items: [
+      "发布《2027 科学上网趋势与高性价比机场推荐前瞻》支柱长文，全面覆盖 VLESS+Reality 与 Hysteria 2 协议演进。",
+      "将 2026-2027 跨年选购指南同步更新，提醒用户警惕年末“骨折年付”跑路风险。"
+    ]
+  },
+  {
+    date: "2026 年 11 月 24 日",
+    version: "v2026.11-b",
+    tag: "AI 专线与移动端攻略上线",
+    items: [
+      "新增《ChatGPT 与 Claude 专用网络专线选型指南》，实测对比Hosting 机房 IP 与双 ISP 住宅 IP 的欺诈分差异。",
+      "新增《Shadowrocket 小火箭与 Android 移动端配置全攻略》，覆盖 iOS 规则防断网与安卓后台保活优化。"
+    ]
+  },
+  {
+    date: "2026 年 11 月 18 日",
+    version: "v2026.11-a",
+    tag: "技术专栏架构升级",
+    items: [
+      "重构 4 大底层技术专栏至 3,000+ 字深度教程，全面植入 TechArticle、HowTo 与 FAQPage 结构化数据。",
+      "上线独立 `/posts/` 知识库聚合中心，支持按选型避坑、网络底层、实操配置、基准测试分类筛选。"
+    ]
+  }
+];
+---
+
+<Layout
+  title="2026-2027 节点晚高峰测速日志与更新动态 - 机场评测推荐"
+  description="记录机场评测实验室每月 32 线程晚高峰复测日志、专线连通率监控状态、优惠码核验与站内技术指南更新记录。"
+  keywords="机场测速日志, 节点连通监控, 2027机场更新记录, 晚高峰复测报告"
+>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-8">
+      <a href={`${baseUrl}/`} class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">首页</a>
+      <span>/</span>
+      <span class="text-slate-900 dark:text-white font-medium">测速日志与更新动态</span>
+    </nav>
+
+    <header class="mb-12">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-semibold mb-4">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span>BENCHMARK CHANGELOG · 持续跟踪维护</span>
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white">
+        实验室晚高峰测速日志与全站更新记录
+      </h1>
+      <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">
+        透明记录每一次全网专线复测、优惠码核验与算法/协议跟进，确保您看到的每一条榜单数据均具备时效性。
+      </p>
+    </header>
+
+    <div class="space-y-8 relative before:absolute before:inset-0 before:ml-4 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-slate-200 dark:before:bg-slate-800">
+      {logs.map((log) => (
+        <div class="relative flex items-start justify-between md:justify-normal md:odd:flex-row-reverse group">
+          <div class="flex items-center justify-center w-8 h-8 rounded-full border-2 border-white dark:border-[#0b0f19] bg-blue-600 text-white shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10 text-xs font-bold">
+            ✓
+          </div>
+          <div class="w-[calc(100%-3rem)] md:w-[calc(50%-2rem)] p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111625] shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <time class="font-mono text-xs font-bold text-blue-600 dark:text-blue-400">{log.date}</time>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                {log.version}
+              </span>
+            </div>
+            <h2 class="text-base font-bold text-slate-900 dark:text-white mb-3">{log.tag}</h2>
+            <ul class="space-y-2 text-xs text-slate-600 dark:text-slate-400 leading-relaxed list-disc pl-4">
+              {log.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="mt-14 text-center">
+      <a
+        href={`${baseUrl}/#benchmark`}
+        class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-lg transition-all"
+      >
+        <span>返回查看最新 2027 实测榜单</span>
+        <span>→</span>
+      </a>
+    </div>
+  </div>
+</Layout>
+

@@ -1,27 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import ArticleSeo from '../../components/ArticleSeo.astro';
 const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
-
-const articleSchema = {
-  "@context": "https://schema.org",
-  "@type": "TechArticle",
-  "headline": "晚高峰网络测速与性能压力测试方法论：丢包率与抖动为什么比带宽更重要？",
-  "description": "专业网络工程师视角：深度拆解科学上网梯子性能测试方法论。详解 32 线程并发压测原理、Jitter 抖动方差对体验的影响，以及原生双 ISP 住宅 IP 的全套鉴别方案。",
-  "datePublished": "2026-01-28T08:00:00+08:00",
-  "dateModified": "2026-11-18T10:00:00+08:00",
-  "author": {
-    "@type": "Person",
-    "name": "资深网络工程评测组"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "机场评测推荐指南",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "https://mingxiaoxin1314-max.github.io/jichangtuijian/favicon.svg"
-    }
-  }
-};
 
 const faqSchema = {
   "@context": "https://schema.org",
@@ -56,13 +36,19 @@ const faqSchema = {
 ---
 
 <Layout
-  title="晚高峰网络测速与性能压力测试方法论：丢包率与抖动为什么比带宽更重要？ - 机场评测推荐"
+  title="晚高峰机场测速方法论：丢包率、抖动与住宅IP检测"
   description="专业网络工程师视角：深度拆解科学上网梯子性能测试方法论。详解 32 线程并发压测原理、Jitter 抖动方差对体验的影响，以及原生双 ISP 住宅 IP 的全套鉴别方案。"
   keywords="机场测速方法, 晚高峰压测, 丢包率, 网络抖动, Jitter, 原生IP检测, 梯子测试工具, 双ISP住宅IP, TCP拥塞控制"
   ogType="article"
 >
   <Fragment slot="head">
-    <script type="application/ld+json" is:inline set:html={JSON.stringify(articleSchema)} />
+    <ArticleSeo
+      headline="晚高峰网络测速与性能压力测试方法论：丢包率与抖动为什么比带宽更重要？"
+      description="专业网络工程师视角：深度拆解科学上网梯子性能测试方法论。详解 32 线程并发压测原理、Jitter 抖动方差对体验的影响，以及原生双 ISP 住宅 IP 的全套鉴别方案。"
+      slug="speedtest-methodology"
+      breadcrumbName="测速方法论"
+      datePublished="2026-01-28T08:00:00+08:00"
+    />
     <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
   </Fragment>
 
@@ -264,6 +250,10 @@ const faqSchema = {
             <div class="text-xs text-indigo-600 dark:text-indigo-400 font-semibold mb-1">网络底层科普</div>
             <div class="text-sm font-bold text-slate-900 dark:text-white line-clamp-2">IEPL 与 IPLC 内网专线技术深度科普</div>
           </a>
+          <a href={`${baseUrl}/posts/tiktok-ecommerce-network-guide/`} class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#111625] hover:border-blue-500 transition-colors block">
+            <div class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold mb-1">跨境运营实战</div>
+            <div class="text-sm font-bold text-slate-900 dark:text-white line-clamp-2">2027 TikTok 与跨境电商防 0 播放网络环境指南</div>
+          </a>
           <a href={`${baseUrl}/posts/client-config-guide/`} class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#111625] hover:border-blue-500 transition-colors block">
             <div class="text-xs text-purple-600 dark:text-purple-400 font-semibold mb-1">实操客户端配置</div>
             <div class="text-sm font-bold text-slate-900 dark:text-white line-clamp-2">Clash Verge Rev 与 Sing-box 零到精通配置指南</div>
@@ -275,7 +265,7 @@ const faqSchema = {
       <div class="mt-8 p-6 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white not-prose flex flex-col sm:flex-row items-center justify-between gap-4">
         <div>
           <div class="font-bold text-base">想查看经过 32 线程晚高峰压测的权威排行榜？</div>
-          <div class="text-xs text-white/80 mt-1">查看 2026 最新专线梯子实测评分与真实丢包率数据。</div>
+          <div class="text-xs text-white/80 mt-1">查看 2027 最新专线梯子实测评分与真实丢包率数据。</div>
         </div>
         <a
           href={`${baseUrl}/#ranking`}

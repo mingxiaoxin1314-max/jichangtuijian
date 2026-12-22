@@ -1,0 +1,72 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import AirportCard from '../../components/AirportCard.astro';
+import { collectionScenes, type CollectionScene } from '../../data/collections';
+import { airportList } from '../../data/airports';
+
+export async function getStaticPaths() {
+  return collectionScenes.map((scene) => ({
+    params: { slug: scene.slug },
+    props: { scene },
+  }));
+}
+
+interface Props {
+  scene: CollectionScene;
+}
+
+const { scene } = Astro.props;
+const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
+const matchedAirports = airportList.filter(scene.filter);
+const otherScenes = collectionScenes.filter((s) => s.slug !== scene.slug);
+---
+
+<Layout
+  title={`${scene.title} - 机场评测推荐`}
+  description={scene.description}
+  keywords={scene.keywords}
+>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-8">
+      <a href={`${baseUrl}/`} class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">首页</a>
+      <span>/</span>
+      <a href={`${baseUrl}/#benchmark`} class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">2027 实测榜单</a>
+      <span>/</span>
+      <span class="text-slate-900 dark:text-white font-medium">{scene.badge}</span>
+    </nav>
+
+    <header class="max-w-3xl mb-10">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-xs font-semibold mb-4">
+        <span>{scene.badge}</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white leading-tight">
+        {scene.title}
+      </h1>
+      <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-4 leading-relaxed">
+        {scene.intro}
+      </p>
+    </header>
+
+    <div class="space-y-4 mb-14">
+      {matchedAirports.map((airport) => (
+        <AirportCard airport={airport} />
+      ))}
+    </div>
+
+    <section class="pt-10 border-t border-slate-200 dark:border-slate-800">
+      <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-4">🔍 切换其他场景严选专场</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {otherScenes.map((item) => (
+          <a
+            href={`${baseUrl}/collections/${item.slug}/`}
+            class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111625] hover:border-blue-500 transition-colors block"
+          >
+            <div class="text-xs font-bold text-blue-600 dark:text-blue-400 mb-1.5">{item.badge}</div>
+            <div class="text-sm font-bold text-slate-900 dark:text-white line-clamp-2">{item.title}</div>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+</Layout>
+

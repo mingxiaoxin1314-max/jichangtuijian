@@ -1,0 +1,163 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ArticleSeo from '../../components/ArticleSeo.astro';
+const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "为什么机场订阅链接在客户端里点击更新一直提示 Timeout 或无法导入？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "最常见的原因是机场的原订阅域名被国内运营商 DNS 污染或阻断。解决方法：1. 尝试在开启代理的情况下更新订阅；2. 登录机场官网获取最新的备用订阅域名；3. 若手机浏览器能打开但客户端拉取失败，检查客户端的 User-Agent 设置是否被拦截。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "网上的免费在线“订阅转换”网站安全吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "存在一定泄露风险。将包含你个人身份 Token 的机场订阅链接粘贴到未知第三方转换网站时，对方服务器后端可以完整记录你的订阅 URL 甚至盗用流量。2027 年正规机场均已原生提供 Clash/Sing-box/Shadowrocket 专用订阅，无需再使用第三方在线转换。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "明明电脑浏览器能上 Google 了，为什么 Git clone 或 PowerShell 依然报错超时？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "因为常规的“系统代理”仅对浏览器生效，Windows CMD/PowerShell、Git 与 Docker 默认不读取系统代理。最彻底的解法是在 Clash Verge Rev 中开启 TUN 虚拟网卡模式；或者在终端中手动 export/set HTTP_PROXY 环境变量。"
+      }
+    }
+  ]
+};
+---
+
+<Layout
+  title="机场订阅更新失败与 Git/PowerShell 走代理排错"
+  description="全面解决 Clash/Shadowrocket 订阅链接拉取超时、403 拦截与格式报错，拆解在线订阅转换安全风险，并提供 Git、npm、pip、PowerShell 与 Docker 命令行走代理的一键命令速查。"
+  keywords="机场订阅更新失败, 订阅转换安全吗, Git走代理设置, Clash订阅无法导入, 终端代理配置, PowerShell代理"
+  ogType="article"
+>
+  <Fragment slot="head">
+    <ArticleSeo
+      headline="机场订阅更新失败与终端代理排错全解：订阅转换安全、Git/PowerShell 走代理实战"
+      description="全面解决 Clash/Shadowrocket 订阅链接拉取超时、403 拦截与格式报错，拆解在线订阅转换安全风险，并提供 Git、npm、pip、PowerShell 与 Docker 命令行走代理的一键命令速查。"
+      slug="subscription-terminal-troubleshooting"
+      breadcrumbName="订阅与终端排错全解"
+      datePublished="2026-12-22T09:00:00+08:00"
+    />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-6">
+      <a href={`${baseUrl}/`} class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">首页</a>
+      <span>/</span>
+      <a href={`${baseUrl}/posts/`} class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">技术专栏</a>
+      <span>/</span>
+      <span class="text-slate-900 dark:text-white font-medium">订阅与终端排错全解</span>
+    </nav>
+
+    <header class="mb-10 pb-8 border-b border-slate-200 dark:border-slate-800">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 text-xs font-semibold mb-4">
+        <span>🔧 开发者排错手册 · 订阅与终端实战</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white leading-tight">
+        机场订阅更新失败与终端代理排错全解：订阅转换安全、Git/PowerShell 走代理实战
+      </h1>
+      <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400 mt-4">
+        <span>最后更新：2026 年 12 月 22 日</span>
+        <span>·</span>
+        <span>深度阅读：约 10 分钟</span>
+        <span>·</span>
+        <span class="text-purple-700 dark:text-purple-400 font-medium">✓ 一行命令速查 · 订阅安全防盗刷</span>
+      </div>
+    </header>
+
+    <div class="mb-8 p-5 rounded-2xl bg-slate-100 dark:bg-[#141b2d] border border-slate-200 dark:border-slate-800 text-xs sm:text-sm">
+      <div class="font-bold text-slate-900 dark:text-white mb-3">📑 本文内容导航目录</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-600 dark:text-slate-400">
+        <a href="#section-1" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">一、 订阅拉取失败五大原因与秒修方案</a>
+        <a href="#section-2" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">二、 第三方在线订阅转换的安全隐患</a>
+        <a href="#section-3" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">三、 开发者刚需：Git/PowerShell/npm 走代理速查</a>
+        <a href="#section-4" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">四、 排除“机场跑路”与备用容灾方案</a>
+      </div>
+    </div>
+
+    <article class="prose prose-slate dark:prose-invert max-w-none text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-300 space-y-6">
+      <h2 id="section-1" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white pt-4">
+        一、 订阅拉取失败五大原因与秒修方案
+      </h2>
+      <p>
+        在使用 Clash Verge Rev 或移动端 <a href={`${baseUrl}/posts/shadowrocket-mobile-guide/`} class="text-blue-600 dark:text-blue-400 font-semibold underline underline-offset-2">Shadowrocket 小火箭</a> 更新订阅时，如果频繁弹出报错，请按以下顺序自查：
+      </p>
+      <ol class="list-decimal pl-5 space-y-3">
+        <li><strong>订阅域名被污染（Timeout / Connection Refused）：</strong> 优先在机场客户端内勾选“通过代理更新订阅”，利用现有的可用节点去拉取新订阅列表；若全部节点均失效，登录机场最新备用官网重新复制订阅链接。</li>
+        <li><strong>系统时间偏差超过 3 分钟：</strong> HTTPS 证书校验与 VLESS/Trojan 时间戳对系统时间极其敏感，请开启操作系统的“自动同步网络时间”。</li>
+        <li><strong>复制链接带有多余空格或中文：</strong> 粘贴时确认 URL 严格以 <code>https://</code> 开头，结尾无换行或空格。</li>
+        <li><strong>机场套餐已到期或流量耗尽：</strong> 登录后台检查剩余流量，部分机场在流量归零后订阅接口会直接返回 403 或空列表。</li>
+        <li><strong>老旧客户端不支持新格式：</strong> 停更的 Clash for Windows 无法解析含有 VLESS Reality 或 Hysteria2 参数的新版订阅，直接报 YAML 解析错误，请升级至 Clash Verge Rev。</li>
+      </ol>
+
+      <h2 id="section-2" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white pt-6 border-t border-slate-200 dark:border-slate-800">
+        二、 第三方在线订阅转换的安全隐患
+      </h2>
+      <div class="p-5 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-900 dark:text-red-200 text-sm">
+        <strong class="font-bold">安全红线：</strong> 订阅链接本质上等价于你的“机场账号密码（Token）”。将订阅链接直接粘贴进搜索引擎找来的陌生免费在线转换网站，相当于把账号和剩余流量拱手让人，曾多次发生过第三方转换站批量盗刷用户流量的安全事件。
+      </div>
+      <p>
+        <strong>安全替代方案：</strong> 目前主流正规专线机场（如 <a href={`${baseUrl}/go.html?id=yunjiexian`} target="_blank" rel="nofollow sponsored noopener noreferrer" class="text-blue-600 dark:text-blue-400 font-semibold underline underline-offset-2">Top 1 云界线</a>）后台均已直接内置多客户端格式输出（直接区分 Clash、Sing-box、Shadowrocket 专用接口），完全不需要第三方转换。若确有个性化分流需求，请使用本地开源客户端自带的“覆写（Merge / Script）”功能，或自建私有 Subconverter 容器。
+      </p>
+
+      <h2 id="section-3" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white pt-6 border-t border-slate-200 dark:border-slate-800">
+        三、 开发者刚需：Git / PowerShell / npm 走代理速查
+      </h2>
+      <p>
+        如果不想开启全局 TUN 虚拟网卡，又希望终端命令行顺畅拉取 GitHub 或安装依赖包，可以直接使用以下命令（以本地默认混合端口 <code>7897</code> 或 <code>7890</code> 为例）：
+      </p>
+
+      <div class="not-prose my-4">
+        <pre class="p-4 rounded-xl bg-slate-900 text-slate-200 text-xs font-mono overflow-x-auto border border-slate-800 leading-relaxed">
+<code># 1. Windows PowerShell 临时走代理（当前窗口有效）
+$env:HTTP_PROXY="http://127.0.0.1:7897"
+$env:HTTPS_PROXY="http://127.0.0.1:7897"
+
+# 2. Git 单独配置代理与取消代理
+git config --global http.proxy http://127.0.0.1:7897
+git config --global https.proxy http://127.0.0.1:7897
+# 取消 Git 代理：
+git config --global --unset http.proxy
+git config --global --unset https.proxy
+
+# 3. macOS / Linux Bash / Zsh 临时走代理
+export http_proxy="http://127.0.0.1:7897"
+export https_proxy="http://127.0.0.1:7897"
+export all_proxy="socks5://127.0.0.1:7897"</code></pre>
+      </div>
+
+      <h2 id="section-4" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white pt-6 border-t border-slate-200 dark:border-slate-800">
+        四、 排除“机场跑路”与备用容灾方案
+      </h2>
+      <p>
+        如果官方频道失联、官网与备用域名全线打不开超过 72 小时，很可能遭遇了服务商跑路。建议参考 <a href={`${baseUrl}/posts/2026-beginner-guide/`} class="text-blue-600 dark:text-blue-400 font-semibold underline underline-offset-2">《2026-2027 新手科学选购网络专线避坑指南》</a> 中的跑路排查清单，并遵循“1 主 + 1 备”原则，常备一个类似 <a href={`${baseUrl}/go.html?id=shenxing`} target="_blank" rel="nofollow sponsored noopener noreferrer" class="text-blue-600 dark:text-blue-400 font-semibold underline underline-offset-2">Top 6 神行加速</a> 的不限时按量备用包，关键时刻一秒切换不耽误开发与工作。
+      </p>
+
+      <div class="mt-8 p-6 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white not-prose flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <div class="font-bold text-base">需要兼容全客户端免转换直连的稳定专线？</div>
+          <div class="text-xs text-white/80 mt-1">查看 2027 实测支持 Clash / Sing-box / Shadowrocket 一键导入的 Top 9 榜单。</div>
+        </div>
+        <a
+          href={`${baseUrl}/#benchmark`}
+          class="px-5 py-2.5 rounded-xl bg-white text-blue-600 hover:bg-slate-100 font-bold text-xs transition-colors shrink-0 shadow"
+        >
+          查看 2027 榜单 →
+        </a>
+      </div>
+    </article>
+  </div>
+</Layout>
+

@@ -1,27 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import ArticleSeo from '../../components/ArticleSeo.astro';
 const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
-
-const articleSchema = {
-  "@context": "https://schema.org",
-  "@type": "TechArticle",
-  "headline": "Clash Verge Rev 与 Sing-box 客户端从零到精通配置指南",
-  "description": "2026 最新多平台代理客户端配置教程：手把手教你使用 Clash Verge Rev 与 Sing-box 导入订阅节点、启用 TUN 虚拟网卡模式、优化分流规则组并彻底杜绝 DNS 泄漏。",
-  "datePublished": "2026-01-25T08:00:00+08:00",
-  "dateModified": "2026-11-18T10:00:00+08:00",
-  "author": {
-    "@type": "Person",
-    "name": "资深网络工程评测组"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "机场评测推荐指南",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "https://mingxiaoxin1314-max.github.io/jichangtuijian/favicon.svg"
-    }
-  }
-};
 
 const howToSchema = {
   "@context": "https://schema.org",
@@ -85,13 +65,19 @@ const faqSchema = {
 ---
 
 <Layout
-  title="Clash Verge Rev 与 Sing-box 客户端从零到精通配置指南 - 机场评测推荐"
-  description="2026 最新多平台代理客户端配置教程：手把手教你使用 Clash Verge Rev 与 Sing-box 导入订阅节点、启用 TUN 虚拟网卡模式、优化分流规则组并彻底杜绝 DNS 泄漏。"
-  keywords="Clash Verge Rev教程, Sing-box配置, TUN模式, 订阅导入, Mihomo内核, 代理分流设置, 2026客户端指南, DNS防泄漏, Fake-IP"
+  title="2027 Clash Verge Rev 与 Sing-box 配置教程"
+  description="2027 最新多平台代理客户端配置教程：手把手教你使用 Clash Verge Rev 与 Sing-box 导入订阅节点、启用 TUN 虚拟网卡模式、优化分流规则组并彻底杜绝 DNS 泄漏。"
+  keywords="Clash Verge Rev教程, Sing-box配置, TUN模式, 订阅导入, Mihomo内核, 代理分流设置, 2027客户端指南, DNS防泄漏, Fake-IP"
   ogType="article"
 >
   <Fragment slot="head">
-    <script type="application/ld+json" is:inline set:html={JSON.stringify(articleSchema)} />
+    <ArticleSeo
+      headline="Clash Verge Rev 与 Sing-box 客户端从零到精通配置指南"
+      description="2027 最新多平台代理客户端配置教程：手把手教你使用 Clash Verge Rev 与 Sing-box 导入订阅节点、启用 TUN 虚拟网卡模式、优化分流规则组并彻底杜绝 DNS 泄漏。"
+      slug="client-config-guide"
+      breadcrumbName="客户端精通指南"
+      datePublished="2026-01-25T08:00:00+08:00"
+    />
     <script type="application/ld+json" is:inline set:html={JSON.stringify(howToSchema)} />
     <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
   </Fragment>
@@ -305,9 +291,13 @@ const faqSchema = {
       <div class="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800 not-prose">
         <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">📚 延伸技术专栏与实操进阶</h3>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <a href={`${baseUrl}/posts/2026-beginner-guide/`} class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#111625] hover:border-blue-500 transition-colors block">
-            <div class="text-xs text-blue-600 dark:text-blue-400 font-semibold mb-1">选购避坑必读</div>
-            <div class="text-sm font-bold text-slate-900 dark:text-white line-clamp-2">2026 新手科学选购网络专线避坑指南</div>
+          <a href={`${baseUrl}/posts/openwrt-router-proxy-guide/`} class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#111625] hover:border-blue-500 transition-colors block">
+            <div class="text-xs text-purple-600 dark:text-purple-400 font-semibold mb-1">硬件网关进阶</div>
+            <div class="text-sm font-bold text-slate-900 dark:text-white line-clamp-2">2027 软路由 OpenWrt (OpenClash/PassWall2) 全攻略</div>
+          </a>
+          <a href={`${baseUrl}/posts/subscription-terminal-troubleshooting/`} class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#111625] hover:border-blue-500 transition-colors block">
+            <div class="text-xs text-blue-600 dark:text-blue-400 font-semibold mb-1">订阅与终端排错</div>
+            <div class="text-sm font-bold text-slate-900 dark:text-white line-clamp-2">订阅更新失败与 Git/PowerShell 走代理排错全解</div>
           </a>
           <a href={`${baseUrl}/posts/iepl-vs-iplc-guide/`} class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#111625] hover:border-blue-500 transition-colors block">
             <div class="text-xs text-indigo-600 dark:text-indigo-400 font-semibold mb-1">网络底层科普</div>
@@ -324,7 +314,7 @@ const faqSchema = {
       <div class="mt-8 p-6 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white not-prose flex flex-col sm:flex-row items-center justify-between gap-4">
         <div>
           <div class="font-bold text-base">需要稳定高速、兼容 Clash Verge 与 Sing-box 的优质机场？</div>
-          <div class="text-xs text-white/80 mt-1">查看 2026 年度 9 大专线服务商测速数据与配置指南。</div>
+          <div class="text-xs text-white/80 mt-1">查看 2027 年度 9 大专线服务商测速数据与配置指南。</div>
         </div>
         <a
           href={`${baseUrl}/#ranking`}

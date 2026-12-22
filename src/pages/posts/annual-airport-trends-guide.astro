@@ -1,27 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import ArticleSeo from '../../components/ArticleSeo.astro';
 const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
-
-const articleSchema = {
-  "@context": "https://schema.org",
-  "@type": "TechArticle",
-  "headline": "2027 科学上网趋势与高性价比机场推荐前瞻：协议演进、专线成本与避坑白皮书",
-  "description": "面向 2027 年的跨境网络加速与机场选型白皮书：深度复盘 2026 年末封锁趋势，解析 VLESS Reality 与 Hysteria 2 协议格局、IEPL/IPLC 专线成本走向及 2027 高性价比梯子推荐榜单。",
-  "datePublished": "2026-12-01T09:00:00+08:00",
-  "dateModified": "2026-12-01T18:50:00+08:00",
-  "author": {
-    "@type": "Person",
-    "name": "资深网络工程评测组"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "机场评测推荐指南",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "https://mingxiaoxin1314-max.github.io/jichangtuijian/favicon.svg"
-    }
-  }
-};
 
 const faqSchema = {
   "@context": "https://schema.org",
@@ -56,13 +36,19 @@ const faqSchema = {
 ---
 
 <Layout
-  title="2027 科学上网趋势与高性价比机场推荐前瞻：协议演进与避坑白皮书 - 机场评测推荐"
+  title="2027 科学上网趋势与高性价比机场推荐白皮书"
   description="面向 2027 年的跨境网络加速与机场选型白皮书：深度复盘 2026 年末封锁趋势，解析 VLESS Reality 与 Hysteria 2 协议格局、IEPL 专线成本走向及 2027 高性价比梯子推荐榜单。"
   keywords="2027机场推荐, 2027梯子推荐, 2027稳定翻墙, 2027科学上网趋势, 2027专线机场, 机场避坑白皮书, IEPL专线推荐, VLESS Reality"
   ogType="article"
 >
   <Fragment slot="head">
-    <script type="application/ld+json" is:inline set:html={JSON.stringify(articleSchema)} />
+    <ArticleSeo
+      headline="2027 科学上网趋势与高性价比机场推荐前瞻：协议演进、专线成本与避坑白皮书"
+      description="面向 2027 年的跨境网络加速与机场选型白皮书：深度复盘 2026 年末封锁趋势，解析 VLESS Reality 与 Hysteria 2 协议格局、IEPL 专线成本走向及 2027 高性价比梯子推荐榜单。"
+      slug="annual-airport-trends-guide"
+      breadcrumbName="2027 行业趋势白皮书"
+      datePublished="2026-12-01T09:00:00+08:00"
+    />
     <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
   </Fragment>
 

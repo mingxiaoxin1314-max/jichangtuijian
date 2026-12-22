@@ -1,0 +1,77 @@
+---
+interface Props {
+  headline: string;
+  description: string;
+  slug: string;
+  breadcrumbName: string;
+  datePublished: string;
+  dateModified?: string;
+}
+
+const {
+  headline,
+  description,
+  slug,
+  breadcrumbName,
+  datePublished,
+  dateModified = "2026-12-22T13:30:00+08:00",
+} = Astro.props;
+
+const siteBase = "https://mingxiaoxin1314-max.github.io/jichangtuijian";
+const pageUrl = `${siteBase}/posts/${slug}/`;
+
+const techArticleSchema = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": headline,
+  "description": description,
+  "image": `${siteBase}/og-cover.png`,
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": pageUrl
+  },
+  "datePublished": datePublished,
+  "dateModified": dateModified,
+  "author": {
+    "@type": "Person",
+    "name": "资深网络工程评测组"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "机场评测推荐指南",
+    "logo": {
+      "@type": "ImageObject",
+      "url": `${siteBase}/favicon.svg`
+    }
+  }
+};
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": `${siteBase}/`
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "技术专栏",
+      "item": `${siteBase}/posts/`
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": breadcrumbName,
+      "item": pageUrl
+    }
+  ]
+};
+---
+
+<script type="application/ld+json" is:inline set:html={JSON.stringify(techArticleSchema)} />
+<script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+

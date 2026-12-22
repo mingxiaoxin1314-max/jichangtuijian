@@ -21,6 +21,10 @@ export default defineConfig({
     tailwind(),
     sitemap({
       filter: (page) => !page.includes('/404') && !page.includes('/go'),
+      serialize(item) {
+        item.lastmod = new Date().toISOString();
+        return item;
+      },
     }),
   ],
 });

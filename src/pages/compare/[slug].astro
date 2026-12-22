@@ -1,0 +1,227 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { comparisonPairs, type ComparisonPair } from '../../data/comparisons';
+import { airportList } from '../../data/airports';
+
+export async function getStaticPaths() {
+  return comparisonPairs.map((pair) => ({
+    params: { slug: pair.slug },
+    props: { pair },
+  }));
+}
+
+interface Props {
+  pair: ComparisonPair;
+}
+
+const { pair } = Astro.props;
+const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const left = airportList.find((a) => a.id === pair.leftId)!;
+const right = airportList.find((a) => a.id === pair.rightId)!;
+const otherPairs = comparisonPairs.filter((p) => p.slug !== pair.slug).slice(0, 3);
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": `${left.name} 和 ${right.name} 2027 年该选哪一个？`,
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": pair.verdict
+      }
+    },
+    {
+      "@type": "Question",
+      "name": `${left.name} 与 ${right.name} 晚高峰实测延迟和带宽差距大吗？`,
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": `晚高峰 32 线程实测中，${left.name} 带宽为 ${left.metrics.bandwidth}、延迟 ${left.metrics.latency}、丢包率 ${left.metrics.packetLoss}；${right.name} 带宽为 ${right.metrics.bandwidth}、延迟 ${right.metrics.latency}、丢包率 ${right.metrics.packetLoss}。`
+      }
+    }
+  ]
+};
+---
+
+<Layout
+  title={`${pair.title} - 机场评测推荐`}
+  description={`${pair.subtitle} ${pair.verdict}`}
+  keywords={pair.keywords}
+  ogType="article"
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-6">
+      <a href={`${baseUrl}/`} class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">首页</a>
+      <span>/</span>
+      <a href={`${baseUrl}/compare/`} class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">横向 PK 对比</a>
+      <span>/</span>
+      <span class="text-slate-900 dark:text-white font-medium">{left.name} vs {right.name}</span>
+    </nav>
+
+    <header class="mb-8 pb-8 border-b border-slate-200 dark:border-slate-800">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-semibold mb-4">
+        <span>⚔️ 2027 实测横向 PK · 2026 年末复测数据</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white leading-tight">
+        {pair.title}
+      </h1>
+      <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">
+        {pair.subtitle}
+      </p>
+    </header>
+
+    <!-- Verdict Box -->
+    <div class="mb-8 p-6 rounded-2xl bg-blue-500/10 border border-blue-500/30">
+      <div class="text-xs font-bold text-blue-700 dark:text-blue-300 uppercase tracking-wider mb-1.5">
+        🏁 实验室工程师最终选型结论
+      </div>
+      <p class="text-sm sm:text-base text-slate-800 dark:text-slate-200 font-medium leading-relaxed">
+        {pair.verdict}
+      </p>
+    </div>
+
+    <!-- Side-by-Side Comparison Table -->
+    <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111625] shadow-sm mb-10">
+      <table class="w-full text-xs sm:text-sm text-left">
+        <thead class="bg-slate-100 dark:bg-slate-800/90 text-slate-800 dark:text-slate-200">
+          <tr>
+            <th class="p-4 w-1/4">对比维度</th>
+            <th class="p-4 w-[37.5%] text-blue-600 dark:text-blue-400 font-black">#{left.rank} {left.name}</th>
+            <th class="p-4 w-[37.5%] text-indigo-600 dark:text-indigo-400 font-black">#{right.rank} {right.name}</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+          <tr>
+            <td class="p-4 font-semibold">综合评分</td>
+            <td class="p-4 font-black text-amber-500">{left.score} / 10</td>
+            <td class="p-4 font-black text-amber-500">{right.score} / 10</td>
+          </tr>
+          <tr>
+            <td class="p-4 font-semibold">专线架构</td>
+            <td class="p-4">{left.lineType}</td>
+            <td class="p-4">{right.lineType}</td>
+          </tr>
+          <tr>
+            <td class="p-4 font-semibold">传输协议</td>
+            <td class="p-4">{left.protocols}</td>
+            <td class="p-4">{right.protocols}</td>
+          </tr>
+          <tr>
+            <td class="p-4 font-semibold">起步门槛</td>
+            <td class="p-4 font-bold text-emerald-600 dark:text-emerald-400">{left.monthlyPrice}（{left.planDesc}）</td>
+            <td class="p-4 font-bold text-emerald-600 dark:text-emerald-400">{right.monthlyPrice}（{right.planDesc}）</td>
+          </tr>
+          <tr>
+            <td class="p-4 font-semibold">32 线程晚高峰带宽</td>
+            <td class="p-4 font-mono font-bold">{left.metrics.bandwidth}</td>
+            <td class="p-4 font-mono font-bold">{right.metrics.bandwidth}</td>
+          </tr>
+          <tr>
+            <td class="p-4 font-semibold">亚太平均延迟 / 抖动</td>
+            <td class="p-4 font-mono">{left.metrics.latency} / {left.metrics.jitter}</td>
+            <td class="p-4 font-mono">{right.metrics.latency} / {right.metrics.jitter}</td>
+          </tr>
+          <tr>
+            <td class="p-4 font-semibold">晚高峰丢包率</td>
+            <td class="p-4 font-mono font-bold text-emerald-600 dark:text-emerald-400">{left.metrics.packetLoss}</td>
+            <td class="p-4 font-mono font-bold text-emerald-600 dark:text-emerald-400">{right.metrics.packetLoss}</td>
+          </tr>
+          <tr>
+            <td class="p-4 font-semibold">ChatGPT / Claude 解锁</td>
+            <td class="p-4">{left.unlocks.chatgpt} · {left.unlocks.claude}</td>
+            <td class="p-4">{right.unlocks.chatgpt} · {right.unlocks.claude}</td>
+          </tr>
+          <tr>
+            <td class="p-4 font-semibold">最适合人群</td>
+            <td class="p-4 text-xs leading-relaxed">{left.bestFor}</td>
+            <td class="p-4 text-xs leading-relaxed">{right.bestFor}</td>
+          </tr>
+          <tr>
+            <td class="p-4 font-semibold">专属优惠码与直达</td>
+            <td class="p-4">
+              <div class="flex flex-col gap-2 items-start">
+                <span class="font-mono text-xs px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-bold">
+                  优惠码: {left.couponCode}
+                </span>
+                <div class="flex flex-wrap gap-2">
+                  <a href={`${baseUrl}/go.html?id=${left.id}`} target="_blank" rel="nofollow sponsored noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
+                    前往 {left.name} 官网 →
+                  </a>
+                  <a href={`${baseUrl}/airports/${left.id}/`} class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium hover:border-blue-500">
+                    独立评测
+                  </a>
+                </div>
+              </div>
+            </td>
+            <td class="p-4">
+              <div class="flex flex-col gap-2 items-start">
+                <span class="font-mono text-xs px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-bold">
+                  优惠码: {right.couponCode}
+                </span>
+                <div class="flex flex-wrap gap-2">
+                  <a href={`${baseUrl}/go.html?id=${right.id}`} target="_blank" rel="nofollow sponsored noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
+                    前往 {right.name} 官网 →
+                  </a>
+                  <a href={`${baseUrl}/airports/${right.id}/`} class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium hover:border-indigo-500">
+                    独立评测
+                  </a>
+                </div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pros & Cons Deep Dive -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+      <div class="p-6 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111625]">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-3">#{left.rank} {left.name} 优缺点速览</h2>
+        <ul class="space-y-2 text-xs text-slate-600 dark:text-slate-400 mb-4">
+          {left.pros.map((p) => (
+            <li class="flex gap-2"><span class="text-emerald-500 font-bold">✓</span><span>{p}</span></li>
+          ))}
+        </ul>
+        <ul class="space-y-2 text-xs text-slate-500 dark:text-slate-400 pt-3 border-t border-slate-100 dark:border-slate-800">
+          {left.cons.map((c) => (
+            <li class="flex gap-2"><span class="text-amber-500 font-bold">!</span><span>{c}</span></li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="p-6 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111625]">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-3">#{right.rank} {right.name} 优缺点速览</h2>
+        <ul class="space-y-2 text-xs text-slate-600 dark:text-slate-400 mb-4">
+          {right.pros.map((p) => (
+            <li class="flex gap-2"><span class="text-emerald-500 font-bold">✓</span><span>{p}</span></li>
+          ))}
+        </ul>
+        <ul class="space-y-2 text-xs text-slate-500 dark:text-slate-400 pt-3 border-t border-slate-100 dark:border-slate-800">
+          {right.cons.map((c) => (
+            <li class="flex gap-2"><span class="text-amber-500 font-bold">!</span><span>{c}</span></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <!-- Other PK Comparisons -->
+    <section class="pt-8 border-t border-slate-200 dark:border-slate-800">
+      <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">⚔️ 更多热门机场横向对比</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {otherPairs.map((item) => (
+          <a href={`${baseUrl}/compare/${item.slug}/`} class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111625] hover:border-blue-500 transition-colors block">
+            <div class="text-xs font-bold text-slate-900 dark:text-white line-clamp-2">{item.title}</div>
+            <div class="text-[11px] text-blue-600 dark:text-blue-400 mt-2 font-semibold">查看 PK →</div>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+</Layout>
+

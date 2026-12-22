@@ -1,0 +1,186 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ArticleSeo from '../../components/ArticleSeo.astro';
+const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "OpenClash 和 PassWall2 到底选哪一个更好？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "如果希望直接使用机场提供的 Clash/Mihomo 现成规则配置、且内存大于 512MB（如 x86 N100/J4125 软路由），首选 OpenClash；如果是 ARM 低内存硬路由（如 MT7981/MT7986）或追求极简 Sing-box 核心低内存占用，PassWall2 表现更轻量。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "为什么开了软路由全局代理后，Apple TV 或 PS5 还是提示 NAT 类型严格/连不上？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "主要有两个原因：一是未开启 UDP 转发或机场节点本身不支持 Fullcone NAT；二是 Fake-IP 模式下部分游戏主机需要绕过特定的 STUN 服务器或开启 TUN 混合模式。建议优先选用支持 UDP 转发的 IEPL 专线节点。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "软路由配置全家科学上网，挑选机场时最看重什么参数？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "家庭多设备同时挂在软路由下，同一时间可能有电视看 4K、手机刷外网、电脑拉 Git 仓库，极易产生并发拥塞与设备数超限。因此务必优先选择具备网关队列隔离、不限制同时在线设备数或大并发的专线机场。"
+      }
+    }
+  ]
+};
+---
+
+<Layout
+  title="2027 OpenWrt 软路由科学上网：OpenClash/PassWall2"
+  description="针对家庭全屋代理、Apple TV、PS5 游戏机与工作室多设备场景，深度对比 OpenClash (Mihomo) 与 PassWall2 (Sing-box) 的性能差异，详解透明网关 Fake-IP 防泄漏与专线选型要点。"
+  keywords="OpenWrt科学上网, 软路由OpenClash配置, PassWall2教程2027, 全家科学上网路由器, Apple TV科学上网, 透明网关代理"
+  ogType="article"
+>
+  <Fragment slot="head">
+    <ArticleSeo
+      headline="2027 软路由 OpenWrt 科学上网全攻略：OpenClash 与 PassWall2 专线分流实战"
+      description="针对家庭全屋代理、Apple TV、PS5 游戏机与工作室多设备场景，深度对比 OpenClash (Mihomo) 与 PassWall2 (Sing-box) 的性能差异，详解透明网关 Fake-IP 防泄漏与专线选型要点。"
+      slug="openwrt-router-proxy-guide"
+      breadcrumbName="OpenWrt 软路由实战"
+      datePublished="2026-12-22T09:00:00+08:00"
+    />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-6">
+      <a href={`${baseUrl}/`} class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">首页</a>
+      <span>/</span>
+      <a href={`${baseUrl}/posts/`} class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">技术专栏</a>
+      <span>/</span>
+      <span class="text-slate-900 dark:text-white font-medium">OpenWrt 软路由实战</span>
+    </nav>
+
+    <header class="mb-10 pb-8 border-b border-slate-200 dark:border-slate-800">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 text-xs font-semibold mb-4">
+        <span>🌐 硬件网关与透明代理 · 2027 实战教程</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white leading-tight">
+        2027 软路由 OpenWrt 科学上网全攻略：OpenClash 与 PassWall2 专线分流实战
+      </h1>
+      <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400 mt-4">
+        <span>最后更新：2026 年 12 月 22 日</span>
+        <span>·</span>
+        <span>深度阅读：约 11 分钟</span>
+        <span>·</span>
+        <span class="text-purple-700 dark:text-purple-400 font-medium">✓ 全屋无感翻墙 · Apple TV / PS5 / NAS 通用</span>
+      </div>
+    </header>
+
+    <div class="mb-8 p-5 rounded-2xl bg-slate-100 dark:bg-[#141b2d] border border-slate-200 dark:border-slate-800 text-xs sm:text-sm">
+      <div class="font-bold text-slate-900 dark:text-white mb-3">📑 本文内容导航目录</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-600 dark:text-slate-400">
+        <a href="#section-1" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">一、 为什么全家设备需要 OpenWrt 透明网关？</a>
+        <a href="#section-2" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">二、 OpenClash vs PassWall2 核心选型对比</a>
+        <a href="#section-3" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">三、 硬件门槛、Fake-IP 模式与国内外防误杀要点</a>
+        <a href="#section-4" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">四、 软路由高并发场景专线选型与常见 FAQ</a>
+      </div>
+    </div>
+
+    <article class="prose prose-slate dark:prose-invert max-w-none text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-300 space-y-6">
+      <div class="p-5 rounded-2xl bg-blue-500/10 border border-blue-500/30 text-blue-900 dark:text-blue-200 text-sm">
+        <strong class="font-bold">工程背景：</strong> 在手机与电脑上装客户端固然方便，但遇到 <strong>Apple TV 4K、PS5/Switch 游戏机、智能投影仪或 NAS 下载机</strong> 等无法安装代理 App 的设备时，单机客户端便无能为力。通过 OpenWrt 软路由在网关层部署透明代理，可以实现“设备连上 Wi-Fi 即无缝出海”，且不占用终端设备电量。
+      </div>
+
+      <h2 id="section-1" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white pt-6 border-t border-slate-200 dark:border-slate-800">
+        一、 为什么全家设备需要 OpenWrt 透明网关？
+      </h2>
+      <p>
+        对于单人桌面场景，我们通常推荐先参考 <a href={`${baseUrl}/posts/client-config-guide/`} class="text-blue-600 dark:text-blue-400 font-semibold underline underline-offset-2">《Clash Verge Rev 与 Sing-box 客户端配置指南》</a>；但如果你拥有多台智能终端或家庭成员共用网络，OpenWrt 透明网关具备三大不可替代的优势：
+      </p>
+      <ul>
+        <li><strong>全终端零配置接管：</strong> Apple TV 看 Netflix/YouTube 4K、PS5 联机更新固件、Quest VR 激活，无需折腾繁琐的 HTTP 代理转发；</li>
+        <li><strong>统一策略与分流中心：</strong> 在路由器统一维护一套国内外规则，内网 NAS 走直连跑满千兆局域网，海外请求自动调度至低延迟专线；</li>
+        <li><strong>释放手机电池续航：</strong> 手机在家连上 Wi-Fi 后无需开启后台代理 App，省电且彻底避免系统杀后台断连。</li>
+      </ul>
+
+      <h2 id="section-2" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white pt-6 border-t border-slate-200 dark:border-slate-800">
+        二、 OpenClash vs PassWall2 核心选型对比
+      </h2>
+      <p>
+        2027 年 OpenWrt 生态中，老旧的 SSR Plus 已逐渐退出历史舞台，主流主力插件集中于基于 <strong>Mihomo 内核的 OpenClash</strong> 与基于 <strong>Sing-box 核心的 PassWall2</strong>：
+      </p>
+
+      <div class="overflow-x-auto not-prose rounded-xl border border-slate-200 dark:border-slate-800 my-6">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold">
+            <tr>
+              <th class="p-3">对比维度</th>
+              <th class="p-3 text-blue-600 dark:text-blue-400">OpenClash (Mihomo 内核)</th>
+              <th class="p-3 text-purple-600 dark:text-purple-400">PassWall2 (Sing-box 核心)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-600 dark:text-slate-400">
+            <tr>
+              <td class="p-3 font-semibold text-slate-900 dark:text-white">订阅兼容性</td>
+              <td class="p-3 font-bold text-emerald-600">极佳（直接拉取机场 Clash 订阅）</td>
+              <td class="p-3">良好（需在节点列表匹配分流规则）</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-semibold text-slate-900 dark:text-white">内存开销</td>
+              <td class="p-3">较高（建议路由器可用内存 ≥ 512MB）</td>
+              <td class="p-3 font-bold text-emerald-600">极低（256MB 硬路由也能流畅运行）</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-semibold text-slate-900 dark:text-white">协议支持</td>
+              <td class="p-3">VLESS Reality / Hysteria2 / Trojan 全支持</td>
+              <td class="p-3">VLESS Reality / Hysteria2 / TUIC 原生支持</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-semibold text-slate-900 dark:text-white">可视化面板</td>
+              <td class="p-3">支持 Yacd / Metacubexd 实时测速切换</td>
+              <td class="p-3">LuCI 原生简洁界面，上手即用</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="section-3" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white pt-6 border-t border-slate-200 dark:border-slate-800">
+        三、 硬件门槛、Fake-IP 模式与国内外防误杀要点
+      </h2>
+      <p>
+        许多新手把代理装在性能羸弱的老旧路由器上，结果千兆宽带跑不到 50Mbps。原因是加解密（AES-GCM / ChaCha20）极度消耗 CPU 单核性能：
+      </p>
+      <ol class="list-decimal pl-5 space-y-3">
+        <li><strong>CPU 硬件建议：</strong> 若希望跑满 500Mbps~1000Mbps 专线带宽，建议选择 x86 架构（如 Intel N100 / J4125 工控机）或 ARM 高频处理器（如 Filogic 830 / MT7986、RK3568 派）。</li>
+        <li><strong>Fake-IP vs Redir-Host：</strong> OpenClash 在软路由上建议首选 <strong>Fake-IP（增强模式）</strong>，可跳过本地漫长的 DNS 解析并彻底防止国内运营商劫持；若家中有内网 NAS 依赖特定域名反代，记得将内网域名加入 <code>fake-ip-filter</code> 白名单。</li>
+        <li><strong>国内直连防误杀（绕过大陆 IP）：</strong> 务必开启“仅允许常用端口”之外的 GeoIP 大陆白名单绕过，确保微信视频、国内网盘及阿里腾讯业务不经过任何隧道转发。</li>
+      </ol>
+
+      <h2 id="section-4" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white pt-6 border-t border-slate-200 dark:border-slate-800">
+        四、 软路由高并发场景专线选型与常见 FAQ
+      </h2>
+      <p>
+        软路由承载的是全家或整个工作室的并发请求，一旦底层线路不是真实物理专线，晚上全家人同时刷手机和看电视会瞬间把公网隧道堵死。建议参考 <a href={`${baseUrl}/posts/iepl-vs-iplc-guide/`} class="text-blue-600 dark:text-blue-400 font-semibold underline underline-offset-2">《IEPL 与 IPLC 内网专线技术深度科普》</a> 辨别真专线，并优先选用具备网关队列隔离或高并发保障的品牌：
+      </p>
+      <ul>
+        <li><strong>高并发大吞吐家庭主力：</strong> 推荐 <a href={`${baseUrl}/go.html?id=dalaoyun`} target="_blank" rel="nofollow sponsored noopener noreferrer" class="text-blue-600 dark:text-blue-400 font-semibold underline underline-offset-2">Top 2 大佬云</a>（FQ-CoDel 队列隔离，大文件下载不卡网页）或 <a href={`${baseUrl}/go.html?id=yunjiexian`} target="_blank" rel="nofollow sponsored noopener noreferrer" class="text-blue-600 dark:text-blue-400 font-semibold underline underline-offset-2">Top 1 云界线</a>；</li>
+        <li><strong>多终端不限在线设备数：</strong> 若家中同时挂载十余台物联网与移动设备，可考虑不限制在线设备数的 <a href={`${baseUrl}/go.html?id=kosing`} target="_blank" rel="nofollow sponsored noopener noreferrer" class="text-blue-600 dark:text-blue-400 font-semibold underline underline-offset-2">Top 8 可信云</a>。</li>
+      </ul>
+
+      <div class="mt-8 p-6 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white not-prose flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <div class="font-bold text-base">寻找适合软路由部署的高并发 IEPL 专线？</div>
+          <div class="text-xs text-white/80 mt-1">查看 2027 实测支持多端并发与企业级专线的 9 大榜单。</div>
+        </div>
+        <a
+          href={`${baseUrl}/collections/enterprise-iplc/`}
+          class="px-5 py-2.5 rounded-xl bg-white text-blue-600 hover:bg-slate-100 font-bold text-xs transition-colors shrink-0 shadow"
+        >
+          查看多端/企业专线专场 →
+        </a>
+      </div>
+    </article>
+  </div>
+</Layout>
+

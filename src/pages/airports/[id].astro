@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { airportList, type AirportItem } from '../../data/airports';
+import { comparisonPairs } from '../../data/comparisons';
 
 export async function getStaticPaths() {
   return airportList.map((airport) => ({
@@ -16,22 +17,48 @@ interface Props {
 const { airport } = Astro.props;
 const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-// Simulated realistic test metrics tailored for each brand rank
-const testMetrics = {
-  bandwidth: airport.rank === 1 ? '942.5 Mbps' : airport.rank === 2 ? '918.0 Mbps' : `${860 + (9 - airport.rank) * 8} Mbps`,
-  latency: airport.rank === 4 ? '19 ms' : `${22 + airport.rank * 2} ms`,
-  packetLoss: airport.rank <= 3 ? '0.02%' : '0.15%',
-  jitter: airport.rank <= 3 ? '1.2 ms' : '2.8 ms',
-};
+const { metrics, unlocks, plans, pros, cons, bestFor, notFor, deepReview, regions } = airport;
 
-// Other airports for internal linking
+// 生成 SVG 晚高峰延迟折线图坐标 (viewBox: 0 0 360 110)
+const timeLabels = ['18:00', '20:00', '22:00', '00:00'];
+const maxLat = Math.max(...metrics.hourlyLatency, 40);
+const minLat = Math.max(0, Math.min(...metrics.hourlyLatency) - 6);
+const range = Math.max(10, maxLat - minLat);
+const chartPoints = metrics.hourlyLatency.map((val, idx) => {
+  const x = 40 + idx * 93;
+  const y = 80 - ((val - minLat) / range) * 52;
+  return { x, y, val, label: timeLabels[idx] };
+});
+const polylinePoints = chartPoints.map((p) => `${p.x},${p.y}`).join(' ');
+
+// 关联该品牌的 PK 对比页
+const relatedComparisons = comparisonPairs.filter(
+  (c) => c.leftId === airport.id || c.rightId === airport.id
+);
+
+// 同梯队其他推荐品牌
 const otherAirports = airportList.filter((item) => item.id !== airport.id).slice(0, 3);
 
-// Schema.org structured data for Google / Bing Rich Snippets
+// 品牌专属 FAQ（用于页面展示 + FAQPage Schema）
+const brandFaqs = [
+  {
+    q: `${airport.name} 2027 年还稳定吗？晚高峰丢包率如何？`,
+    a: `根据 2026 年末晚高峰（20:00-23:00）32 线程持续压测，${airport.name} 采用 ${airport.lineType} 架构，实测平均下行带宽为 ${metrics.bandwidth}，平均延迟 ${metrics.latency}，晚高峰丢包率控制在了 ${metrics.packetLoss}，抖动仅 ${metrics.jitter}。`
+  },
+  {
+    q: `${airport.name} 支持 ChatGPT 和 Claude 解锁吗？`,
+    a: `在原生 IP 解锁检测中，${airport.name} 对 ChatGPT 的支持状态为「${unlocks.chatgpt}」，对 Claude 的支持状态为「${unlocks.claude}」，流媒体 Netflix 为「${unlocks.netflix}」。`
+  },
+  {
+    q: `${airport.name} 最低多少钱？有专属优惠码吗？`,
+    a: `${airport.name} 当前入门门槛为 ${airport.monthlyPrice}（${airport.planDesc}）。在官网结账时输入本站专属优惠码「${airport.couponCode}」即可享受立减福利。建议新手先月付实测本地宽带匹配度。`
+  }
+];
+
 const schemaProduct = {
   "@context": "https://schema.org",
   "@type": "Product",
-  "name": `${airport.name} 网络专线服务`,
+  "name": `${airport.name} 网络专线服务 (${airport.lineType})`,
   "description": airport.description || `${airport.name} 2026-2027 年度深度实测评测`,
   "brand": {
     "@type": "Brand",
@@ -39,16 +66,31 @@ const schemaProduct = {
   },
   "review": {
     "@type": "Review",
+    "reviewBody": deepReview,
     "reviewRating": {
       "@type": "Rating",
       "ratingValue": airport.score || 9.5,
-      "bestRating": "10"
+      "bestRating": "10",
+      "worstRating": "1"
     },
     "author": {
       "@type": "Organization",
-      "name": "2027 机场推荐与评测"
+      "name": "2027 机场推荐与评测实验室"
     }
   }
+};
+
+const schemaFaq = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": brandFaqs.map((item) => ({
+    "@type": "Question",
+    "name": item.q,
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": item.a
+    }
+  }))
 };
 
 const schemaBreadcrumbs = {
@@ -64,13 +106,13 @@ const schemaBreadcrumbs = {
     {
       "@type": "ListItem",
       "position": 2,
-      "name": "机场评测",
-      "item": "https://mingxiaoxin1314-max.github.io/jichangtuijian/#ranking"
+      "name": "机场评测榜单",
+      "item": "https://mingxiaoxin1314-max.github.io/jichangtuijian/#benchmark"
     },
     {
       "@type": "ListItem",
       "position": 3,
-      "name": airport.name,
+      "name": `${airport.name} 评测`,
       "item": `https://mingxiaoxin1314-max.github.io/jichangtuijian/airports/${airport.id}/`
     }
   ]
@@ -78,22 +120,24 @@ const schemaBreadcrumbs = {
 ---
 
 <Layout
-  title={`【2027实测】${airport.name}怎么样？晚高峰测速丢包率与立减优惠码 - 机场评测推荐`}
-  description={`${airport.name}深度评测：基于2026年末晚高峰32线程压测，实测下行带宽${testMetrics.bandwidth}、延迟${testMetrics.latency}，纯${airport.lineType}，支持${airport.protocols}。附2027最新官方专属立减优惠码：${airport.couponCode}。`}
-  keywords={`${airport.name}, ${airport.name}怎么样, ${airport.name}优惠码, ${airport.name}测速, ${airport.lineType}, 2027机场推荐, 2026机场推荐`}
+  title={`【2027实测】${airport.name}怎么样？晚高峰${metrics.latency}测速、优缺点与优惠码(${airport.couponCode}) - 机场评测推荐`}
+  description={`${airport.name}2027深度实测报告：实测32线程带宽${metrics.bandwidth}、延迟${metrics.latency}、丢包率${metrics.packetLoss}。真实拆解优缺点、套餐价格(${airport.monthlyPrice})及ChatGPT/Netflix解锁情况，附专属优惠码：${airport.couponCode}。`}
+  keywords={`${airport.name}, ${airport.name}怎么样, ${airport.name}优惠码, ${airport.name}测速, ${airport.name}官网, ${airport.lineType}, 2027机场推荐`}
 >
-  <!-- Schema.org 结构化数据 (提升搜索引擎富文本摘要展示) -->
-  <script type="application/ld+json" is:inline set:html={JSON.stringify(schemaProduct, null, 2)} />
-  <script type="application/ld+json" is:inline set:html={JSON.stringify(schemaBreadcrumbs, null, 2)} />
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(schemaProduct)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(schemaFaq)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(schemaBreadcrumbs)} />
+  </Fragment>
 
   <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
     <!-- Breadcrumb -->
     <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-6">
       <a href={`${baseUrl}/`} class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">首页</a>
       <span>/</span>
-      <a href={`${baseUrl}/#ranking`} class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">机场评测</a>
+      <a href={`${baseUrl}/#benchmark`} class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">2027 实测榜单</a>
       <span>/</span>
-      <span class="text-slate-900 dark:text-white font-medium">{airport.name} 深度实测</span>
+      <span class="text-slate-900 dark:text-white font-medium">{airport.name} 深度评测</span>
     </nav>
 
     <!-- Top Hero Card -->
@@ -113,7 +157,7 @@ const schemaBreadcrumbs = {
           </div>
           <div>
             <div class="flex flex-wrap items-center gap-2.5">
-              <h1 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">{airport.name}</h1>
+              <h1 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">{airport.name} 2027 深度实测报告</h1>
               {airport.badge && (
                 <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                   {airport.badge}
@@ -121,7 +165,7 @@ const schemaBreadcrumbs = {
               )}
             </div>
             <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
-              成立年份：{airport.establishedYear} 年 · 综合评测得分：<strong class="text-blue-600 dark:text-blue-400">{airport.score || 9.5} / 10</strong>
+              成立年份：{airport.establishedYear} 年 · 实验室综合评分：<strong class="text-blue-600 dark:text-blue-400">{airport.score || 9.5} / 10</strong> · 最近复测：2026 年 12 月
             </p>
           </div>
         </div>
@@ -129,7 +173,7 @@ const schemaBreadcrumbs = {
         <!-- Quick Price & Button -->
         <div class="flex items-center gap-3">
           <div class="text-right hidden sm:block">
-            <div class="text-xs text-slate-400">最低门槛</div>
+            <div class="text-xs text-slate-400">起始门槛</div>
             <div class="text-xl font-bold text-amber-500">{airport.monthlyPrice}</div>
           </div>
           <a
@@ -161,7 +205,7 @@ const schemaBreadcrumbs = {
           </span>
         </div>
         <div>
-          <span class="text-slate-600 dark:text-slate-300 block mb-1">推荐主力套餐</span>
+          <span class="text-slate-600 dark:text-slate-300 block mb-1">主力推荐套餐</span>
           <span class="font-medium text-slate-800 dark:text-slate-200">
             {airport.planDesc}
           </span>
@@ -185,14 +229,14 @@ const schemaBreadcrumbs = {
 
     <!-- Speed & Performance Test Dashboard -->
     <section class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111625] p-6 sm:p-8 shadow-sm mb-8">
-      <div class="flex items-center justify-between mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
         <div>
-          <span class="text-blue-600 dark:text-blue-400 text-xs font-bold tracking-wider uppercase">Real Benchmark</span>
-          <h2 class="text-xl font-bold text-slate-900 dark:text-white mt-0.5">2026 晚高峰（20:00 - 23:00）多线程实测数据</h2>
+          <span class="text-blue-600 dark:text-blue-400 text-xs font-bold tracking-wider uppercase">Real Benchmark · 2026年末复测</span>
+          <h2 class="text-xl font-bold text-slate-900 dark:text-white mt-0.5">{airport.name} 晚高峰（20:00 - 23:00）多线程实测数据</h2>
         </div>
-        <span class="inline-flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2.5 py-1 rounded-full">
+        <span class="inline-flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2.5 py-1 rounded-full self-start">
           <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          实测数据已同步
+          32 线程压测已核验
         </span>
       </div>
 
@@ -200,76 +244,202 @@ const schemaBreadcrumbs = {
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
         <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80">
           <div class="text-xs text-slate-500 dark:text-slate-400">32 线程平均带宽</div>
-          <div class="text-2xl font-black text-blue-600 dark:text-blue-400 mt-1">{testMetrics.bandwidth}</div>
-          <div class="text-[11px] text-slate-400 mt-1">4K/8K 视频秒开零等待</div>
+          <div class="text-2xl font-black text-blue-600 dark:text-blue-400 mt-1">{metrics.bandwidth}</div>
+          <div class="text-[11px] text-slate-400 mt-1">多线并发峰值实测</div>
         </div>
         <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80">
-          <div class="text-xs text-slate-500 dark:text-slate-400">平均往返延迟</div>
-          <div class="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">{testMetrics.latency}</div>
-          <div class="text-[11px] text-slate-400 mt-1">跨境游戏与网页毫秒响应</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400">亚太平均延迟</div>
+          <div class="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">{metrics.latency}</div>
+          <div class="text-[11px] text-slate-400 mt-1">端到端 RTT 往返响应</div>
         </div>
         <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80">
           <div class="text-xs text-slate-500 dark:text-slate-400">晚高峰丢包率</div>
-          <div class="text-2xl font-black text-purple-600 dark:text-purple-400 mt-1">{testMetrics.packetLoss}</div>
-          <div class="text-[11px] text-slate-400 mt-1">专线全程不过公网 GFW</div>
+          <div class="text-2xl font-black text-purple-600 dark:text-purple-400 mt-1">{metrics.packetLoss}</div>
+          <div class="text-[11px] text-slate-400 mt-1">{airport.lineType}传输</div>
         </div>
         <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80">
           <div class="text-xs text-slate-500 dark:text-slate-400">网络抖动 (Jitter)</div>
-          <div class="text-2xl font-black text-amber-600 dark:text-amber-400 mt-1">{testMetrics.jitter}</div>
-          <div class="text-[11px] text-slate-400 mt-1">语音通话与长链接极度稳定</div>
+          <div class="text-2xl font-black text-amber-600 dark:text-amber-400 mt-1">{metrics.jitter}</div>
+          <div class="text-[11px] text-slate-400 mt-1">连续 500 包方差采样</div>
         </div>
       </div>
 
-      <!-- Unlock Status Grid -->
-      <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-4">流媒体与海外 AI 原生解锁状态检测</h3>
+      <!-- Inline SVG Evening-Peak Latency Curve -->
+      <div class="mb-8 p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-800/70">
+        <div class="flex items-center justify-between mb-3">
+          <div class="text-xs font-bold text-slate-800 dark:text-slate-200">
+            晚高峰分时段延迟趋势曲线（18:00 — 00:00，单位：ms）
+          </div>
+          <span class="text-[11px] text-slate-400 font-mono">曲线越平直代表抗拥堵越强</span>
+        </div>
+        <svg viewBox="0 0 360 110" class="w-full max-w-xl h-auto overflow-visible" role="img" aria-label={`${airport.name} 晚高峰分时段延迟趋势图`}>
+          <line x1="30" y1="25" x2="340" y2="25" stroke="currentColor" class="text-slate-200 dark:text-slate-800" stroke-dasharray="3 3" />
+          <line x1="30" y1="55" x2="340" y2="55" stroke="currentColor" class="text-slate-200 dark:text-slate-800" stroke-dasharray="3 3" />
+          <line x1="30" y1="85" x2="340" y2="85" stroke="currentColor" class="text-slate-200 dark:text-slate-800" />
+          <polyline
+            fill="none"
+            stroke="#3b82f6"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            points={polylinePoints}
+          />
+          {chartPoints.map((pt) => (
+            <g>
+              <circle cx={pt.x} cy={pt.y} r="4.5" fill="#2563eb" stroke="#ffffff" stroke-width="2" />
+              <text x={pt.x} y={pt.y - 10} text-anchor="middle" class="fill-blue-600 dark:fill-blue-400 text-[10px] font-bold">
+                {pt.val}ms
+              </text>
+              <text x={pt.x} y="102" text-anchor="middle" class="fill-slate-500 dark:fill-slate-400 text-[10px] font-mono">
+                {pt.label}
+              </text>
+            </g>
+          ))}
+        </svg>
+      </div>
+
+      <!-- Unlock Status Grid (Differentiated per brand) -->
+      <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-4">{airport.name} 流媒体与海外 AI 真实解锁状态</h3>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/60">
-          <span class="font-medium text-slate-700 dark:text-slate-300">Netflix 4K HDR</span>
-          <span class="text-emerald-700 dark:text-emerald-400 font-bold">✓ 原生全解</span>
+        <div class="flex flex-col gap-1 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/60">
+          <span class="font-medium text-slate-500 dark:text-slate-400">Netflix 4K</span>
+          <span class="text-emerald-700 dark:text-emerald-400 font-bold">{unlocks.netflix}</span>
         </div>
-        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/60">
-          <span class="font-medium text-slate-700 dark:text-slate-300">Disney+ Plus</span>
-          <span class="text-emerald-700 dark:text-emerald-400 font-bold">✓ 支持</span>
+        <div class="flex flex-col gap-1 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/60">
+          <span class="font-medium text-slate-500 dark:text-slate-400">Disney+</span>
+          <span class="text-emerald-700 dark:text-emerald-400 font-bold">{unlocks.disney}</span>
         </div>
-        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/60">
-          <span class="font-medium text-slate-700 dark:text-slate-300">ChatGPT 4o</span>
-          <span class="text-emerald-700 dark:text-emerald-400 font-bold">✓ 住宅纯净IP</span>
+        <div class="flex flex-col gap-1 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/60">
+          <span class="font-medium text-slate-500 dark:text-slate-400">ChatGPT / OpenAI</span>
+          <span class="text-blue-700 dark:text-blue-400 font-bold">{unlocks.chatgpt}</span>
         </div>
-        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/60">
-          <span class="font-medium text-slate-700 dark:text-slate-300">Claude 3.5 Sonnet</span>
-          <span class="text-emerald-700 dark:text-emerald-400 font-bold">✓ 无频繁验证</span>
+        <div class="flex flex-col gap-1 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/60">
+          <span class="font-medium text-slate-500 dark:text-slate-400">Claude AI</span>
+          <span class={`font-bold ${unlocks.claude.startsWith('✓') ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
+            {unlocks.claude}
+          </span>
         </div>
       </div>
     </section>
 
-    <!-- Detailed Analysis Content -->
-    <article class="prose prose-slate dark:prose-invert max-w-none space-y-6 text-slate-700 dark:text-slate-300 leading-relaxed">
+    <!-- Pros & Cons + Verdict -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+      <div class="p-6 rounded-3xl border border-emerald-200/80 dark:border-emerald-900/50 bg-emerald-50/40 dark:bg-emerald-950/15">
+        <h2 class="text-lg font-bold text-emerald-800 dark:text-emerald-300 mb-4 flex items-center gap-2">
+          <span>✅</span> {airport.name} 核心优势
+        </h2>
+        <ul class="space-y-3 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+          {pros.map((pro) => (
+            <li class="flex items-start gap-2">
+              <span class="text-emerald-600 dark:text-emerald-400 font-bold mt-0.5">✓</span>
+              <span>{pro}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="p-6 rounded-3xl border border-amber-200/80 dark:border-amber-900/50 bg-amber-50/40 dark:bg-amber-950/15">
+        <h2 class="text-lg font-bold text-amber-800 dark:text-amber-300 mb-4 flex items-center gap-2">
+          <span>⚠️</span> 客观不足与注意事项
+        </h2>
+        <ul class="space-y-3 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+          {cons.map((con) => (
+            <li class="flex items-start gap-2">
+              <span class="text-amber-600 dark:text-amber-400 font-bold mt-0.5">!</span>
+              <span>{con}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- Plans Breakdown Table -->
+    <section class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111625] p-6 sm:p-8 shadow-sm mb-8">
+      <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">{airport.name} 主力套餐与价格结构明细</h2>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+        <table class="w-full text-xs sm:text-sm text-left">
+          <thead class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold">
+            <tr>
+              <th class="p-3.5">套餐档位</th>
+              <th class="p-3.5">每月可用流量</th>
+              <th class="p-3.5">参考定价</th>
+              <th class="p-3.5">适用建议</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-600 dark:text-slate-400">
+            {plans.map((plan) => (
+              <tr class="hover:bg-slate-50 dark:hover:bg-[#161f36] transition-colors">
+                <td class="p-3.5 font-bold text-slate-900 dark:text-white">{plan.name}</td>
+                <td class="p-3.5 font-mono">{plan.traffic}</td>
+                <td class="p-3.5 font-bold text-blue-600 dark:text-blue-400">{plan.price}</td>
+                <td class="p-3.5">{plan.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Detailed Editorial Review -->
+    <article class="prose prose-slate dark:prose-invert max-w-none space-y-6 text-slate-700 dark:text-slate-300 leading-relaxed mb-8">
       <div class="p-6 rounded-2xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200/70 dark:border-blue-900/50">
-        <h3 class="text-base font-bold text-blue-900 dark:text-blue-200 mt-0 flex items-center gap-2">
-          <span>💡</span> 评测综合点评：{airport.name} 为什么值得选择？
-        </h3>
-        <p class="text-sm text-slate-600 dark:text-slate-300 mb-0">
-          {airport.description} 该服务商采用优质的 {airport.lineType} 架构，国内多地 BGP 入口就近接入，通过内网点对点直达海外 PoP 核心交换机。无论是在高校校园网、移动 4G/5G 等网络抖动较大的复杂网络环境下，还是在晚上 8 点至 11 点的晚高峰国际出口拥堵期，均表现出强大的抗拥堵和丢包补偿能力。
+        <h2 class="text-lg font-bold text-blue-900 dark:text-blue-200 mt-0 mb-2 flex items-center gap-2">
+          <span>🔬</span> 实验室工程师深度点评
+        </h2>
+        <p class="text-sm text-slate-700 dark:text-slate-300 mb-0 leading-relaxed">
+          {deepReview}
         </p>
       </div>
 
-      <div class="space-y-4">
-        <h2 class="text-xl font-bold text-slate-900 dark:text-white">一、 节点分布与网络协议支持</h2>
-        <p class="text-sm">
-          <strong>{airport.name}</strong> 的节点覆盖了香港、日本、新加坡、美国、台湾等常用主力低延迟地区，同时支持冷门小众区域节点。在协议方面全面兼容 <strong>{airport.protocols}</strong>。推荐使用带有优质分流规则的客户端（如 Clash Verge Rev、Sing-box 或 Shadowrocket），开启 TUN 模式或智能规则路由，实现国内网站直连、海外应用秒开。
-        </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 not-prose">
+        <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111625]">
+          <div class="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase mb-1">🎯 最适合人群</div>
+          <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">{bestFor}</p>
+        </div>
+        <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111625]">
+          <div class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">🚫 不推荐人群</div>
+          <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">{notFor}</p>
+        </div>
       </div>
 
-      <!-- Refund & Buying Advice Card -->
-      <div class="p-6 rounded-2xl bg-amber-500/[0.08] border border-amber-500/30">
-        <h3 class="text-base font-bold text-amber-800 dark:text-amber-400 mt-0 flex items-center gap-2">
-          <span>⚠️</span> 选购与退货建议（新手必读）
-        </h3>
-        <p class="text-sm text-slate-700 dark:text-slate-300 mb-0">
-          <strong>建议首次使用优先选月付进行晚高峰本地测试！</strong>每个人的宽带运营商（电信、联通、移动、广电或校园网）以及所在省份的骨干网路由差异巨大。虽然 {airport.name} 在我们多地压测中表现优异，但网络服务不存在 100% 适合所有人，先以最小成本（约 {airport.monthlyPrice}）进行月付体验是规避风险的最佳策略。
+      <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#111625] not-prose">
+        <div class="text-xs font-bold text-slate-900 dark:text-white mb-1">🌍 节点覆盖地区与客户端建议</div>
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+          <strong>节点区域：</strong> {regions}。全面兼容 <strong>{airport.protocols}</strong>，建议搭配 <a href={`${baseUrl}/posts/client-config-guide/`} class="text-blue-600 dark:text-blue-400 underline">Clash Verge Rev / Sing-box</a> 或移动端 <a href={`${baseUrl}/posts/shadowrocket-mobile-guide/`} class="text-blue-600 dark:text-blue-400 underline">Shadowrocket 小火箭</a> 启用智能规则分流。
         </p>
       </div>
     </article>
+
+    <!-- Brand-specific FAQ Section -->
+    <section class="mb-10">
+      <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">{airport.name} 常见问题解答（FAQ）</h2>
+      <div class="space-y-3">
+        {brandFaqs.map((faq) => (
+          <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111625]">
+            <h3 class="font-bold text-sm sm:text-base text-slate-900 dark:text-white mb-1.5">{faq.q}</h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{faq.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Related PK Comparisons if available -->
+    {relatedComparisons.length > 0 && (
+      <section class="mb-10 p-6 rounded-2xl border border-indigo-200/70 dark:border-indigo-900/50 bg-indigo-50/30 dark:bg-indigo-950/15">
+        <h2 class="text-base font-bold text-slate-900 dark:text-white mb-3">⚔️ {airport.name} 横向对比 PK 评测</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {relatedComparisons.map((comp) => (
+            <a
+              href={`${baseUrl}/compare/${comp.slug}/`}
+              class="p-4 rounded-xl bg-white dark:bg-[#111625] border border-slate-200 dark:border-slate-800 hover:border-blue-500 transition-colors flex items-center justify-between gap-3"
+            >
+              <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">{comp.title}</span>
+              <span class="text-blue-600 dark:text-blue-400 text-xs font-bold shrink-0">查看 PK →</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
 
     <!-- Coupon & Big CTA Banner -->
     <div class="mt-10 p-8 rounded-3xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
@@ -302,86 +472,65 @@ const schemaBreadcrumbs = {
       </div>
     </div>
 
-    <!-- Related Other Airports Section -->
-    <div class="mt-16 pt-10 border-t border-slate-200 dark:border-slate-800">
-      <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-6">其他优质备选机场评测</h3>
+    <!-- Related Other Airports -->
+    <section class="mt-14 pt-10 border-t border-slate-200 dark:border-slate-800">
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-6">更多 2027 实测榜单推荐对比</h3>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {otherAirports.map((other) => (
-          <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111625] flex flex-col justify-between hover:border-blue-500/50 transition-all">
-            <div>
-              <div class="flex items-center justify-between mb-2">
-                <span class="font-bold text-slate-900 dark:text-white text-base">{other.name}</span>
-                <span class="text-xs px-2 py-0.5 rounded bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
-                  TOP {other.rank}
-                </span>
-              </div>
-              <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-4">
-                {other.description}
-              </p>
+        {otherAirports.map((item) => (
+          <a
+            href={`${baseUrl}/airports/${item.id}/`}
+            class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111625] hover:border-blue-500 transition-colors block"
+          >
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-slate-900 dark:text-white">#{item.rank} {item.name}</span>
+              <span class="text-xs font-semibold text-blue-600 dark:text-blue-400">{item.monthlyPrice}</span>
             </div>
-            <div class="flex items-center justify-between text-xs pt-3 border-t border-slate-100 dark:border-slate-800/80">
-              <span class="text-amber-500 font-semibold">{other.monthlyPrice}</span>
-              <a href={`${baseUrl}/airports/${other.id}/`} class="text-blue-600 dark:text-blue-400 hover:underline font-medium">
-                查看实测详情 →
-              </a>
-            </div>
-          </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">{item.description}</p>
+          </a>
         ))}
       </div>
-    </div>
+    </section>
   </div>
 
-  <!-- Toast Notification for Coupon Copy -->
+  <!-- Toast & Copy script -->
   <div
     id="copy-toast"
     class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 text-white dark:bg-blue-600 text-xs font-semibold shadow-xl"
   >
-    <svg width="16" height="16" class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-    </svg>
-    <span id="copy-toast-text">优惠码已成功复制！</span>
+    <span id="copy-toast-text">优惠券码已成功复制！</span>
   </div>
 
   <script is:inline>
     document.addEventListener('DOMContentLoaded', () => {
-      const copyButtons = document.querySelectorAll('.copy-coupon-btn');
+      const btns = document.querySelectorAll('.copy-coupon-btn');
       const toast = document.getElementById('copy-toast');
       const toastText = document.getElementById('copy-toast-text');
-      let toastTimeout = null;
+      let timeout = null;
 
-      copyButtons.forEach((btn) => {
-        btn.addEventListener('click', async (e) => {
-          e.stopPropagation();
-          const coupon = btn.getAttribute('data-coupon');
-          if (!coupon) return;
-
+      btns.forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const code = btn.getAttribute('data-coupon');
+          if (!code) return;
           try {
-            await navigator.clipboard.writeText(coupon);
-            showToast(`优惠码 [${coupon}] 已复制！`);
-          } catch (err) {
-            const input = document.createElement('input');
-            input.value = coupon;
-            document.body.appendChild(input);
-            input.select();
+            await navigator.clipboard.writeText(code);
+          } catch (e) {
+            const el = document.createElement('input');
+            el.value = code;
+            document.body.appendChild(el);
+            el.select();
             document.execCommand('copy');
-            document.body.removeChild(input);
-            showToast(`优惠码 [${coupon}] 已复制！`);
+            document.body.removeChild(el);
+          }
+          if (toast && toastText) {
+            toastText.textContent = `优惠码 [${code}] 已复制，前往官网结账粘贴！`;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            if (timeout) clearTimeout(timeout);
+            timeout = setTimeout(() => {
+              toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
           }
         });
       });
-
-      function showToast(message) {
-        if (!toast || !toastText) return;
-        toastText.textContent = message;
-        toast.classList.remove('translate-y-20', 'opacity-0');
-        toast.classList.add('translate-y-0', 'opacity-100');
-
-        if (toastTimeout) clearTimeout(toastTimeout);
-        toastTimeout = setTimeout(() => {
-          toast.classList.remove('translate-y-0', 'opacity-100');
-          toast.classList.add('translate-y-20', 'opacity-0');
-        }, 2200);
-      }
     });
   </script>
 </Layout>

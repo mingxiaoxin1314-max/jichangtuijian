@@ -21,6 +21,42 @@ export const postCategories = [
 
 export const postList: PostItem[] = [
   {
+    id: "openwrt-router-proxy-guide",
+    slug: "openwrt-router-proxy-guide",
+    title: "2027 软路由 OpenWrt 科学上网全攻略：OpenClash 与 PassWall2 专线分流实战",
+    desc: "全屋透明代理指南：对比 OpenClash (Mihomo) 与 PassWall2 (Sing-box)，搞定 Apple TV、PS5、NAS 与多端高并发专线选型。",
+    category: "client-guide",
+    categoryName: "实操配置",
+    categoryColor: "purple",
+    updatedAt: "2026-12-22",
+    readTime: "11 分钟",
+    featured: true
+  },
+  {
+    id: "tiktok-ecommerce-network-guide",
+    slug: "tiktok-ecommerce-network-guide",
+    title: "2027 TikTok 运营与跨境电商网络环境搭建指南：彻底解决 0 播放与账号风控",
+    desc: "跨境风控必读：拆解 0 播放排查四步法、原生双 ISP 住宅 IP 验真以及共享专线与独享静态 IP 的适用边界。",
+    category: "avoid-pitfalls",
+    categoryName: "选型避坑",
+    categoryColor: "blue",
+    updatedAt: "2026-12-22",
+    readTime: "11 分钟",
+    featured: true
+  },
+  {
+    id: "subscription-terminal-troubleshooting",
+    slug: "subscription-terminal-troubleshooting",
+    title: "机场订阅更新失败与终端代理排错全解：订阅转换安全、Git/PowerShell 走代理实战",
+    desc: "工程师排错速查：修复订阅拉取超时、远离第三方订阅转换盗刷风险，附 Git/PowerShell/Bash 命令行代理一键命令。",
+    category: "client-guide",
+    categoryName: "实操配置",
+    categoryColor: "purple",
+    updatedAt: "2026-12-22",
+    readTime: "10 分钟",
+    featured: true
+  },
+  {
     id: "annual-airport-trends-guide",
     slug: "annual-airport-trends-guide",
     title: "2027 科学上网趋势与高性价比机场推荐前瞻：协议演进、专线成本与避坑白皮书",

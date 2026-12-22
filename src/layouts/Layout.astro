@@ -17,6 +17,7 @@ const {
 
 const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const ogImageURL = new URL(`${baseUrl}/og-cover.png`, Astro.site);
 ---
 
 <!doctype html>
@@ -31,6 +32,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="keywords" content={keywords} />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <link rel="canonical" href={canonicalURL.href} />
     <meta name="msvalidate.01" content="D7579DE272771CD0C5081E0DC37176F4" />
 
@@ -39,10 +41,14 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:url" content={canonicalURL.href} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:site_name" content="2026 机场推荐测评指南" />
+    <meta property="og:image" content={ogImageURL.href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content="2027 机场推荐测评指南" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageURL.href} />
 
     <!-- 1. 软件/服务评测结构化数据 (触发评分星级) -->
     <script type="application/ld+json" is:inline>
@@ -145,10 +151,10 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
         <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
           <a href={`${baseUrl}/posts/`} class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">技术专栏</a>
-          <a href={`${baseUrl}/#clients`} class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">客户端索引</a>
+          <a href={`${baseUrl}/compare/`} class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">对比 PK</a>
           <a href={`${baseUrl}/#benchmark`} class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">实测基准榜</a>
           <a href={`${baseUrl}/#comparison`} class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">规格速查表</a>
-          <a href={`${baseUrl}/#faq`} class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">常见答疑</a>
+          <a href={`${baseUrl}/changelog/`} class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">测速日志</a>
           <a href={`${baseUrl}/about/`} class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">关于作者</a>
         </nav>
 
@@ -183,8 +189,40 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
             </svg>
           </a>
+
+          <!-- Mobile Menu Button -->
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            class="md:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none transition-colors"
+            aria-label="打开导航菜单"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+          >
+            <svg width="22" height="22" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
         </div>
       </div>
+
+      <!-- Mobile Dropdown Navigation -->
+      <nav id="mobile-menu" class="hidden md:hidden border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#0b0f19]/95 px-4 py-4 space-y-2 text-sm font-medium">
+        <a href={`${baseUrl}/posts/`} class="block px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">📚 技术专栏与知识库</a>
+        <a href={`${baseUrl}/compare/`} class="block px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">⚔️ 热门品牌横向对比 PK</a>
+        <a href={`${baseUrl}/#benchmark`} class="block px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">🏆 2027 实测基准榜单</a>
+        <a href={`${baseUrl}/#comparison`} class="block px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">📊 规格与优惠速查表</a>
+        <a href={`${baseUrl}/changelog/`} class="block px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">🕒 晚高峰测速日志</a>
+        <a href={`${baseUrl}/about/`} class="block px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">👨‍💻 关于作者与实验室</a>
+        <a
+          href={`${baseUrl}/go.html?id=yunjiexian`}
+          target="_blank"
+          rel="nofollow sponsored noopener noreferrer"
+          class="block text-center mt-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs"
+        >
+          Top 1 云界线专线直达 →
+        </a>
+      </nav>
     </header>
 
     <!-- Main Content -->
@@ -213,9 +251,9 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
             <h3 class="font-semibold text-slate-900 dark:text-white text-xs uppercase tracking-wider mb-3">快捷导航</h3>
             <ul class="space-y-2 text-xs">
               <li><a href={`${baseUrl}/posts/`} class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">技术专栏与知识库</a></li>
-              <li><a href={`${baseUrl}/#clients`} class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">开源客户端配置</a></li>
+              <li><a href={`${baseUrl}/compare/`} class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">热门品牌横向对比 PK</a></li>
               <li><a href={`${baseUrl}/#benchmark`} class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">性能基准实测榜</a></li>
-              <li><a href={`${baseUrl}/#comparison`} class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">核心规格横向对比</a></li>
+              <li><a href={`${baseUrl}/changelog/`} class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">晚高峰测速日志</a></li>
               <li><a href={`${baseUrl}/#faq`} class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">常见问题 FAQ</a></li>
               <li><a href={`${baseUrl}/about/`} class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-medium text-blue-600 dark:text-blue-400">关于作者 & 评测实验室</a></li>
             </ul>
@@ -267,6 +305,21 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
           localStorage.setItem('theme', 'dark');
         }
         updateThemeIcons();
+      });
+
+      // Mobile Menu Toggle
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      mobileMenuBtn?.addEventListener('click', () => {
+        const isHidden = mobileMenu?.classList.contains('hidden');
+        mobileMenu?.classList.toggle('hidden');
+        mobileMenuBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+      });
+      mobileMenu?.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => {
+          mobileMenu.classList.add('hidden');
+          mobileMenuBtn?.setAttribute('aria-expanded', 'false');
+        });
       });
 
       // Global Dynamic Base64 Link Redirect Handler

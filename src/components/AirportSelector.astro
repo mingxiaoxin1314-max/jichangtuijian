@@ -1,0 +1,176 @@
+---
+import { airportList } from '../data/airports';
+const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const selectorData = airportList.map((a) => ({
+  id: a.id,
+  rank: a.rank,
+  name: a.name,
+  monthlyPrice: a.monthlyPrice,
+  monthlyMinPriceNum: a.monthlyMinPriceNum,
+  lineType: a.lineType,
+  couponCode: a.couponCode,
+  useCases: a.useCases,
+  bestFor: a.bestFor,
+  latency: a.metrics.latency,
+  bandwidth: a.metrics.bandwidth,
+}));
+---
+
+<div class="rounded-3xl border border-blue-500/30 bg-white dark:bg-[#111625] p-6 sm:p-8 shadow-lg shadow-blue-500/5 mb-12" id="smart-selector">
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-5 border-b border-slate-100 dark:border-slate-800">
+    <div>
+      <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-[11px] font-bold mb-2">
+        <span>🧭 交互式选型工具</span>
+      </div>
+      <h3 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
+        30 秒机场专线智能匹配器
+      </h3>
+      <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+        选择您的预算范围与核心使用场景，系统基于实验室实测数据实时为您筛选最匹配的 Top 3 专线方案。
+      </p>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+    <div>
+      <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">1. 您的月度预算门槛</label>
+      <div class="flex flex-wrap gap-2" id="budget-filter">
+        <button type="button" data-budget="all" class="sel-budget px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white cursor-pointer">全部预算</button>
+        <button type="button" data-budget="10" class="sel-budget px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">¥10/月以内</button>
+        <button type="button" data-budget="15" class="sel-budget px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">¥15/月以内</button>
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">2. 核心使用场景</label>
+      <div class="flex flex-wrap gap-2" id="usecase-filter">
+        <button type="button" data-case="all" class="sel-case px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white cursor-pointer">全能综合</button>
+        <button type="button" data-case="ai" class="sel-case px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">ChatGPT/Claude</button>
+        <button type="button" data-case="streaming" class="sel-case px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">4K流媒体</button>
+        <button type="button" data-case="weaknet" class="sel-case px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">校园网/5G弱网</button>
+        <button type="button" data-case="enterprise" class="sel-case px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">外贸/多端</button>
+        <button type="button" data-case="backup" class="sel-case px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">不限时备用</button>
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">3. 主力设备平台（自动匹配教程）</label>
+      <div class="flex flex-wrap gap-2" id="device-filter">
+        <button type="button" data-guide="/posts/client-config-guide/" class="sel-device px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white cursor-pointer">Win / Mac</button>
+        <button type="button" data-guide="/posts/shadowrocket-mobile-guide/" class="sel-device px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">iOS / Android</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div id="selector-results" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+  <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+    <span>提示：点击品牌可查看晚高峰分时段延迟曲线与真实优缺点评测。</span>
+    <a id="device-guide-link" href={`${baseUrl}/posts/client-config-guide/`} class="text-blue-600 dark:text-blue-400 font-bold hover:underline">
+      配套桌面端 Clash Verge / Sing-box 配置教程 →
+    </a>
+  </div>
+</div>
+
+<script is:inline define:vars={{ selectorData, baseUrl }}>
+  document.addEventListener('DOMContentLoaded', () => {
+    let selectedBudget = 'all';
+    let selectedCase = 'all';
+
+    const budgetBtns = document.querySelectorAll('.sel-budget');
+    const caseBtns = document.querySelectorAll('.sel-case');
+    const deviceBtns = document.querySelectorAll('.sel-device');
+    const resultsContainer = document.getElementById('selector-results');
+    const guideLink = document.getElementById('device-guide-link');
+
+    function setActive(btns, activeBtn) {
+      btns.forEach((b) => {
+        b.classList.remove('bg-blue-600', 'text-white');
+        b.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+      });
+      activeBtn.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+      activeBtn.classList.add('bg-blue-600', 'text-white');
+    }
+
+    function renderResults() {
+      if (!resultsContainer) return;
+      let filtered = selectorData.filter((item) => {
+        const budgetOk = selectedBudget === 'all' || item.monthlyMinPriceNum <= Number(selectedBudget);
+        const caseOk = selectedCase === 'all' || item.useCases.includes(selectedCase);
+        return budgetOk && caseOk;
+      });
+
+      if (filtered.length === 0) {
+        resultsContainer.innerHTML = `
+          <div class="col-span-full p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 text-center text-xs text-slate-500 dark:text-slate-400">
+            当前筛选条件下暂无完全匹配项，建议放宽预算至「全部预算」查看全部 9 大实测专线。
+          </div>
+        `;
+        return;
+      }
+
+      const top3 = filtered.slice(0, 3);
+      resultsContainer.innerHTML = top3.map((item) => `
+        <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-black text-slate-900 dark:text-white text-sm">#${item.rank} ${item.name}</span>
+              <span class="text-xs font-bold text-amber-600 dark:text-amber-400">${item.monthlyPrice}</span>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 mb-2">
+              <span>${item.lineType}</span>
+              <span>·</span>
+              <span>延迟 ${item.latency}</span>
+              <span>·</span>
+              <span>${item.bandwidth}</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">${item.bestFor}</p>
+          </div>
+          <div class="mt-3 pt-3 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-2">
+            <a href="${baseUrl}/airports/${item.id}/" class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+              看优缺点评测
+            </a>
+            <a href="${baseUrl}/go.html?id=${item.id}" target="_blank" rel="nofollow sponsored noopener noreferrer" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold">
+              官网注册 →
+            </a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    budgetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedBudget = btn.getAttribute('data-budget') || 'all';
+        setActive(budgetBtns, btn);
+        renderResults();
+      });
+    });
+
+    caseBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedCase = btn.getAttribute('data-case') || 'all';
+        setActive(caseBtns, btn);
+        renderResults();
+      });
+    });
+
+    deviceBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setActive(deviceBtns, btn);
+        const guidePath = btn.getAttribute('data-guide') || '/posts/client-config-guide/';
+        if (guideLink) {
+          guideLink.href = `${baseUrl}${guidePath}`;
+          guideLink.textContent = guidePath.includes('shadowrocket')
+            ? '配套移动端 Shadowrocket / 安卓配置教程 →'
+            : '配套桌面端 Clash Verge / Sing-box 配置教程 →';
+        }
+      });
+    });
+
+    renderResults();
+  });
+</script>
+
