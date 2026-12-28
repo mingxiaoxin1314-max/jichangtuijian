@@ -1,38 +1,23 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ArticleSeo from '../../components/ArticleSeo.astro';
+import ArticleFaq from '../../components/ArticleFaq.astro';
 const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "OpenClash 和 PassWall2 到底选哪一个更好？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "如果希望直接使用机场提供的 Clash/Mihomo 现成规则配置、且内存大于 512MB（如 x86 N100/J4125 软路由），首选 OpenClash；如果是 ARM 低内存硬路由（如 MT7981/MT7986）或追求极简 Sing-box 核心低内存占用，PassWall2 表现更轻量。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "为什么开了软路由全局代理后，Apple TV 或 PS5 还是提示 NAT 类型严格/连不上？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "主要有两个原因：一是未开启 UDP 转发或机场节点本身不支持 Fullcone NAT；二是 Fake-IP 模式下部分游戏主机需要绕过特定的 STUN 服务器或开启 TUN 混合模式。建议优先选用支持 UDP 转发的 IEPL 专线节点。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "软路由配置全家科学上网，挑选机场时最看重什么参数？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "家庭多设备同时挂在软路由下，同一时间可能有电视看 4K、手机刷外网、电脑拉 Git 仓库，极易产生并发拥塞与设备数超限。因此务必优先选择具备网关队列隔离、不限制同时在线设备数或大并发的专线机场。"
-      }
-    }
-  ]
-};
+const faqs = [
+  {
+    q: "OpenClash 和 PassWall2 到底选哪一个更好？",
+    a: "如果希望直接使用机场提供的 Clash/Mihomo 现成规则配置、且路由器可用内存大于 512MB（如 x86 N100/J4125 软路由），首选 OpenClash；如果是 ARM 低内存硬路由（如 MT7981/MT7986）或追求极简 Sing-box 核心低内存占用，PassWall2 表现更轻量。"
+  },
+  {
+    q: "为什么开了软路由全局代理后，Apple TV 或 PS5 还是提示 NAT 类型严格/连不上？",
+    a: "主要有两个原因：一是未开启 UDP 转发或机场节点本身不支持 Fullcone NAT；二是 Fake-IP 模式下部分游戏主机需要绕过特定的 STUN 服务器或开启 TUN 混合模式。建议优先选用支持 UDP 转发的 IEPL 专线节点。"
+  },
+  {
+    q: "软路由配置全家科学上网，挑选机场时最看重什么参数？",
+    a: "家庭多设备同时挂在软路由下，同一时间可能有电视看 4K、手机刷外网、电脑拉 Git 仓库，极易产生并发拥塞与设备数超限。因此务必优先选择具备网关队列隔离、不限制同时在线设备数或大并发的专线机场。"
+  }
+];
 ---
 
 <Layout
@@ -48,8 +33,8 @@ const faqSchema = {
       slug="openwrt-router-proxy-guide"
       breadcrumbName="OpenWrt 软路由实战"
       datePublished="2026-12-22T09:00:00+08:00"
+      dateModified="2026-12-28T13:55:00+08:00"
     />
-    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
   </Fragment>
 
   <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
@@ -69,9 +54,9 @@ const faqSchema = {
         2027 软路由 OpenWrt 科学上网全攻略：OpenClash 与 PassWall2 专线分流实战
       </h1>
       <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400 mt-4">
-        <span>最后更新：2026 年 12 月 22 日</span>
+        <span>最后更新：2026 年 12 月 28 日</span>
         <span>·</span>
-        <span>深度阅读：约 11 分钟</span>
+        <span>深度阅读：约 12 分钟</span>
         <span>·</span>
         <span class="text-purple-700 dark:text-purple-400 font-medium">✓ 全屋无感翻墙 · Apple TV / PS5 / NAS 通用</span>
       </div>
@@ -82,8 +67,10 @@ const faqSchema = {
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-600 dark:text-slate-400">
         <a href="#section-1" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">一、 为什么全家设备需要 OpenWrt 透明网关？</a>
         <a href="#section-2" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">二、 OpenClash vs PassWall2 核心选型对比</a>
-        <a href="#section-3" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">三、 硬件门槛、Fake-IP 模式与国内外防误杀要点</a>
-        <a href="#section-4" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">四、 软路由高并发场景专线选型与常见 FAQ</a>
+        <a href="#section-3" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">三、 主路由 vs 旁路由拓扑与硬件门槛</a>
+        <a href="#section-4" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">四、 OpenClash 规则分流与防 DNS 泄漏实操</a>
+        <a href="#section-5" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">五、 软路由高并发场景专线选型推荐</a>
+        <a href="#faq" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">六、 软路由高频疑难解答（FAQ）</a>
       </div>
     </div>
 
@@ -146,19 +133,49 @@ const faqSchema = {
       </div>
 
       <h2 id="section-3" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white pt-6 border-t border-slate-200 dark:border-slate-800">
-        三、 硬件门槛、Fake-IP 模式与国内外防误杀要点
+        三、 主路由 vs 旁路由拓扑与硬件门槛
       </h2>
       <p>
-        许多新手把代理装在性能羸弱的老旧路由器上，结果千兆宽带跑不到 50Mbps。原因是加解密（AES-GCM / ChaCha20）极度消耗 CPU 单核性能：
+        部署 OpenWrt 之前，需先规划网络拓扑：
       </p>
-      <ol class="list-decimal pl-5 space-y-3">
-        <li><strong>CPU 硬件建议：</strong> 若希望跑满 500Mbps~1000Mbps 专线带宽，建议选择 x86 架构（如 Intel N100 / J4125 工控机）或 ARM 高频处理器（如 Filogic 830 / MT7986、RK3568 派）。</li>
-        <li><strong>Fake-IP vs Redir-Host：</strong> OpenClash 在软路由上建议首选 <strong>Fake-IP（增强模式）</strong>，可跳过本地漫长的 DNS 解析并彻底防止国内运营商劫持；若家中有内网 NAS 依赖特定域名反代，记得将内网域名加入 <code>fake-ip-filter</code> 白名单。</li>
-        <li><strong>国内直连防误杀（绕过大陆 IP）：</strong> 务必开启“仅允许常用端口”之外的 GeoIP 大陆白名单绕过，确保微信视频、国内网盘及阿里腾讯业务不经过任何隧道转发。</li>
-      </ol>
+      <div class="overflow-x-auto not-prose rounded-xl border border-slate-200 dark:border-slate-800 my-6">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold">
+            <tr>
+              <th class="p-3">拓扑架构</th>
+              <th class="p-3">优点</th>
+              <th class="p-3">缺点与注意事项</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-600 dark:text-slate-400">
+            <tr>
+              <td class="p-3 font-semibold text-slate-900 dark:text-white">主路由模式（光猫桥接 + x86 软路由拨号）</td>
+              <td class="p-3">无双重 NAT，转发效率最高，全家设备自动接管</td>
+              <td class="p-3">软路由重启或折腾插件会导致全家短时断网</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-semibold text-slate-900 dark:text-white">旁路由模式（硬路由拨号 + OpenWrt 单臂网关）</td>
+              <td class="p-3">不影响家人正常国内宽带，按需把特定设备网关指向旁路由</td>
+              <td class="p-3">需在主路由关闭或协调 DHCP，注意防火墙开启 IP 伪装（Masquerade）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        <strong>CPU 硬件门槛：</strong> 若希望跑满 500Mbps~1000Mbps 专线带宽，建议选择 x86 架构（如 Intel N100 / J4125 工控机）或 ARM 高频处理器（如 Filogic 830 / MT7986、RK3568 派）。老旧百兆路由器由于缺乏 AES 硬件加速指令集，跑高码率 4K 视频极易因 CPU 100% 满载而卡顿。
+      </p>
 
       <h2 id="section-4" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white pt-6 border-t border-slate-200 dark:border-slate-800">
-        四、 软路由高并发场景专线选型与常见 FAQ
+        四、 OpenClash 规则分流与防 DNS 泄漏实操
+      </h2>
+      <ol class="list-decimal pl-5 space-y-3">
+        <li><strong>运行模式选择：</strong> OpenClash 建议选择 <strong>Fake-IP（增强模式）</strong>，内核选择 <strong>TUN（混合模式）</strong>，可跳过本地漫长 DNS 解析并全面接管游戏主机 UDP 流量；</li>
+        <li><strong>本地 DNS 劫持设置：</strong> 在『插件设置』-『DNS 设置』中启用“禁止 Dnsmasq 缓存 DNS”并开启“自定义上游 DNS 服务器”（国内设为 <code>223.5.5.5</code> / <code>119.29.29.29</code>，国外使用 DoH），杜绝运营商 DNS 污染；</li>
+        <li><strong>内网与国内直连白名单：</strong> 若家中有内网 NAS 依赖特定域名反代，记得将内网域名加入 <code>fake-ip-filter</code> 白名单，同时勾选“绕过中国大陆 IP”，确保国内网盘与微信视频满速直连。</li>
+      </ol>
+
+      <h2 id="section-5" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white pt-6 border-t border-slate-200 dark:border-slate-800">
+        五、 软路由高并发场景专线选型推荐
       </h2>
       <p>
         软路由承载的是全家或整个工作室的并发请求，一旦底层线路不是真实物理专线，晚上全家人同时刷手机和看电视会瞬间把公网隧道堵死。建议参考 <a href={`${baseUrl}/posts/iepl-vs-iplc-guide/`} class="text-blue-600 dark:text-blue-400 font-semibold underline underline-offset-2">《IEPL 与 IPLC 内网专线技术深度科普》</a> 辨别真专线，并优先选用具备网关队列隔离或高并发保障的品牌：
@@ -167,6 +184,27 @@ const faqSchema = {
         <li><strong>高并发大吞吐家庭主力：</strong> 推荐 <a href={`${baseUrl}/go.html?id=dalaoyun`} target="_blank" rel="nofollow sponsored noopener noreferrer" class="text-blue-600 dark:text-blue-400 font-semibold underline underline-offset-2">Top 2 大佬云</a>（FQ-CoDel 队列隔离，大文件下载不卡网页）或 <a href={`${baseUrl}/go.html?id=yunjiexian`} target="_blank" rel="nofollow sponsored noopener noreferrer" class="text-blue-600 dark:text-blue-400 font-semibold underline underline-offset-2">Top 1 云界线</a>；</li>
         <li><strong>多终端不限在线设备数：</strong> 若家中同时挂载十余台物联网与移动设备，可考虑不限制在线设备数的 <a href={`${baseUrl}/go.html?id=kosing`} target="_blank" rel="nofollow sponsored noopener noreferrer" class="text-blue-600 dark:text-blue-400 font-semibold underline underline-offset-2">Top 8 可信云</a>。</li>
       </ul>
+
+      <ArticleFaq id="faq" heading="六、 软路由高频疑难解答（FAQ）" faqs={faqs} />
+
+      <!-- Bottom Recommended Posts Grid -->
+      <div class="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800 not-prose">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">📚 延伸技术专栏与实操进阶</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <a href={`${baseUrl}/posts/client-config-guide/`} class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#111625] hover:border-blue-500 transition-colors block">
+            <div class="text-xs text-purple-600 dark:text-purple-400 font-semibold mb-1">桌面端配置</div>
+            <div class="text-sm font-bold text-slate-900 dark:text-white line-clamp-2">Clash Verge Rev 与 Sing-box 客户端精通指南</div>
+          </a>
+          <a href={`${baseUrl}/posts/iepl-vs-iplc-guide/`} class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#111625] hover:border-blue-500 transition-colors block">
+            <div class="text-xs text-indigo-600 dark:text-indigo-400 font-semibold mb-1">网络底层科普</div>
+            <div class="text-sm font-bold text-slate-900 dark:text-white line-clamp-2">IEPL 与 IPLC 内网专线技术深度科普</div>
+          </a>
+          <a href={`${baseUrl}/posts/subscription-terminal-troubleshooting/`} class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#111625] hover:border-blue-500 transition-colors block">
+            <div class="text-xs text-blue-600 dark:text-blue-400 font-semibold mb-1">订阅与排错</div>
+            <div class="text-sm font-bold text-slate-900 dark:text-white line-clamp-2">机场订阅更新失败与终端代理排错全解</div>
+          </a>
+        </div>
+      </div>
 
       <div class="mt-8 p-6 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white not-prose flex flex-col sm:flex-row items-center justify-between gap-4">
         <div>
@@ -183,4 +221,3 @@ const faqSchema = {
     </article>
   </div>
 </Layout>
-

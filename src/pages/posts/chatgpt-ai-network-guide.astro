@@ -1,46 +1,27 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ArticleSeo from '../../components/ArticleSeo.astro';
+import ArticleFaq from '../../components/ArticleFaq.astro';
 const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "为什么使用梯子访问 ChatGPT 经常弹出“Access Denied”或“1020 报错”？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "OpenAI 接入了 Cloudflare 极其严苛的企业级 WAF 防护系统。当你的节点 IP 属于被万人共用的廉价数据中心机房（Datacenter ASN）、或者该 IP 段短期内产生过异常爬虫攻击时，Cloudflare 会根据 IP 威胁情报数据库直接对请求进行整段拦截阻断。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "什么是原生双 ISP 住宅 IP？为什么它能保证 Claude 和 ChatGPT 不封号？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "双 ISP 指 IP 的运营商归属与网络接入商均为当地正规民用宽带实体（如美国 AT&T、Verizon 或香港宽频 HKBN），在第三方风控数据库中被标记为家庭住宅 IP（Residential）。相比于机房 IP，住宅宽带在 Scamalytics 等数据库中的欺诈分（Fraud Score）通常为 0~10 分，被 AI 平台视作合法个人真实流量，能从源头规避风控拦截。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "AI 长文本生成到一半经常中断并报错“Network Error”是什么原因？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "AI 大模型推理是基于流式数据块（Server-Sent Events / WebSocket）进行长连接推送的。劣质中转或公网梯子在晚高峰只要发生哪怕 1 秒的瞬时丢包或 TCP 连接超时重置（RST），客户端与服务端的长连接就会瞬间断开。因此 AI 作业必须依靠晚高峰零丢包的 IEPL 专线保障长连接不中断。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "访问 Claude 3.5 Sonnet 容易提示地区不支持，应该如何挑选节点？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Anthropic 对地区审查比 OpenAI 更严苛。请避免使用香港等未受支持地区的落地节点，优先挑选美国洛杉矶、西雅图或日本东京、新加坡的原生专线节点；同时在客户端开启全局或规则分流，确保 DNS 与 WebRTC 请求无本地泄漏。"
-      }
-    }
-  ]
-};
+const faqs = [
+  {
+    q: "为什么使用梯子访问 ChatGPT 经常弹出“Access Denied”或“1020 报错”？",
+    a: "OpenAI 接入了 Cloudflare 极其严苛的企业级 WAF 防护系统。当你的节点 IP 属于被万人共用的廉价数据中心机房（Datacenter ASN）、或者该 IP 段短期内产生过异常爬虫攻击时，Cloudflare 会根据 IP 威胁情报数据库直接对请求进行整段拦截阻断。"
+  },
+  {
+    q: "什么是原生双 ISP 住宅 IP？为什么它能保证 Claude 和 ChatGPT 不封号？",
+    a: "双 ISP 指 IP 的运营商归属与网络接入商均为当地正规民用宽带实体（如美国 AT&T、Verizon 或香港宽频 HKBN），在第三方风控数据库中被标记为家庭住宅 IP（Residential）。相比于机房 IP，住宅宽带在 Scamalytics 等数据库中的欺诈分通常为 0~10 分，能从源头规避风控拦截。"
+  },
+  {
+    q: "为什么用香港专线节点打不开 Claude，但能打开 ChatGPT？",
+    a: "Anthropic 对 Claude 服务的地域限制策略极其严格，香港不在其官方支持地区列表中（Web 端会强行阻断）。使用 Claude 请务必切换至美国（洛杉矶/硅谷）、新加坡或日本原生专线节点。"
+  },
+  {
+    q: "API 开发者调用 OpenAI 接口，对节点有什么特殊要求？",
+    a: "开发环境通常涉及并发调用与大量 Token 推理。推荐在服务器部署或本地客户端中绑定支持高吞吐、低延迟的 IEPL 物理专线，避免因公网 QoS 丢包导致 API 接口请求超时抛出 504 Gateway Timeout。"
+  }
+];
 ---
 
 <Layout
@@ -56,8 +37,8 @@ const faqSchema = {
       slug="chatgpt-ai-network-guide"
       breadcrumbName="AI 专线选型指南"
       datePublished="2026-11-24T08:00:00+08:00"
+      dateModified="2026-12-28T13:55:00+08:00"
     />
-    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
   </Fragment>
 
   <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
@@ -232,24 +213,7 @@ const faqSchema = {
         </li>
       </ol>
 
-      <h2 id="section-5" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white pt-6 border-t border-slate-200 dark:border-slate-800">
-        五、 AI 跨境网络疑难解答（FAQ）
-      </h2>
-      <div class="space-y-4 my-6 not-prose">
-        <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111625]">
-          <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">Q1：为什么用香港专线节点打不开 Claude，但能打开 ChatGPT？</h3>
-          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            Anthropic 对 Claude 服务的地域限制策略极其严格，香港不在其官方支持地区列表中（虽然部分企业 API 开放，但 Web 端会强行阻断）。使用 Claude 请务必切换至美国（洛杉矶/硅谷）、新加坡或日本原生专线节点。
-          </p>
-        </div>
-
-        <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111625]">
-          <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">Q2：API 开发者调用 OpenAI 接口，对节点有什么特殊要求？</h3>
-          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            开发环境通常涉及并发调用与大量 Token 推理。推荐在服务器部署或本地客户端中绑定支持高吞吐、低延迟的 IEPL 物理专线，避免因公网 QoS 丢包导致 API 接口请求超时抛出 504 Gateway Timeout。
-          </p>
-        </div>
-      </div>
+      <ArticleFaq id="section-5" heading="五、 AI 跨境网络疑难解答（FAQ）" faqs={faqs} />
 
       <!-- Bottom Recommended Posts Grid -->
       <div class="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800 not-prose">

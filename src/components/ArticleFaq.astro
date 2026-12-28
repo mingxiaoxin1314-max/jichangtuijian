@@ -1,0 +1,51 @@
+---
+export interface FaqItem {
+  q: string;
+  a: string;
+}
+
+interface Props {
+  id?: string;
+  heading?: string;
+  faqs: FaqItem[];
+}
+
+const {
+  id = "faq",
+  heading = "高频疑难解答（FAQ）",
+  faqs,
+} = Astro.props;
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": faqs.map((item) => ({
+    "@type": "Question",
+    "name": item.q,
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": item.a
+    }
+  }))
+};
+---
+
+<h2 id={id} class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white pt-6 border-t border-slate-200 dark:border-slate-800">
+  {heading}
+</h2>
+
+<div class="space-y-4 my-6 not-prose">
+  {faqs.map((item, idx) => (
+    <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111625]">
+      <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">
+        Q{idx + 1}：{item.q}
+      </h3>
+      <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+        {item.a}
+      </p>
+    </div>
+  ))}
+</div>
+
+<script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+

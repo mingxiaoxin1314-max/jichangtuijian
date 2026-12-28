@@ -1,46 +1,27 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ArticleSeo from '../../components/ArticleSeo.astro';
+import ArticleFaq from '../../components/ArticleFaq.astro';
 const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "IEPL 和 IPLC 专线到底有什么区别？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "IPLC（国际私有租用线路）是纯物理层点对点光纤租用电路，几乎脱离公共互联网交换层，成本极高；IEPL（国际以太网私用线路）是基于以太网技术（OTN/二层虚拟专用网）构建的专线。在日常跨境使用体验上，两者晚高峰均不经过公网 GFW 审查，延迟与稳定性极为接近，但 IEPL 具备更高的带宽扩容弹性与性价比。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "为什么内网专线能做到完全不受特殊时期封锁影响？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "公网封锁的核心机制是防火墙（GFW）在三大运营商的公网国际出口路由器处部署 DPI（深度包检测）集群进行特征识别与阻断。而内网专线是在境内设立受保护的二层汇聚节点，流量通过内网光缆直通海外机房，完全不经过公网国际出海口，因此根本不会被公网防火墙拦截。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "如何通过 Traceroute 简单识别商家是否使用了假专线？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "真正的内网专线在进入境内内网节点（如深圳/广州）后，下一跳直接到达香港落地 IP，中间不会出现任何以 202.97（电信 163）或 219.158（联通 169）开头的公网骨干网出境路由器跳数，且两端物理延迟通常小于 5ms（如深港专线）。若中途跳数众多且延迟飙升至 50ms 以上，则为假专线。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "BGP 多线入口对专线体验有多大提升？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "中国三大运营商（电信、联通、移动）之间的跨网互联往往存在拥塞与高延迟。单线机房只能保证某一家运营商最快，而具备 BGP 智能路由的多线入口能让电信、联通、移动用户均直连距离最近的本地运营商骨干节点，大幅降低内网传输抖动并实现链路毫秒级自动容灾切换。"
-      }
-    }
-  ]
-};
+const faqs = [
+  {
+    q: "IEPL 和 IPLC 专线到底有什么区别？",
+    a: "IPLC（国际私有租用线路）是纯物理层点对点光纤租用电路，几乎脱离公共互联网交换层，成本极高；IEPL（国际以太网私用线路）是基于以太网技术（OTN/二层虚拟专用网）构建的专线。在日常跨境使用体验上，两者晚高峰均不经过公网 GFW 审查，延迟与稳定性极为接近，但 IEPL 具备更高的带宽扩容弹性与性价比。"
+  },
+  {
+    q: "为什么内网专线能做到完全不受特殊时期封锁影响？",
+    a: "公网封锁的核心机制是防火墙（GFW）在三大运营商的公网国际出口路由器处部署 DPI（深度包检测）集群进行特征识别与阻断。而内网专线是在境内设立受保护的二层汇聚节点，流量通过内网光缆直通海外机房，完全不经过公网国际出海口，因此根本不会被公网防火墙拦截。"
+  },
+  {
+    q: "既然专线这么好，为什么还有那么多人在用公网直连？",
+    a: "核心阻碍在于成本。公网直连带宽极其廉价，几美元一个月的 VPS 即可自建；而一条合规的 100Mbps 跨国 IEPL 专线，每月的运营硬成本数以千计。专线适合对稳定性、晚高峰速度、流媒体 4K/8K 解锁和业务生产力有刚性需求的用户。"
+  },
+  {
+    q: "专线落地 IP 会不会经常被 Google 或 ChatGPT 拦截？",
+    a: "这取决于机场服务商在海外出口端采购的落地机房 IP 品质。高品质专线服务商不仅保证内网传输零丢包，其海外机房通常还接入了原生双 ISP 住宅 IP 与高质量流媒体解锁 DNS，能够完美过掉 OpenAI / Google 的风控。"
+  }
+];
 ---
 
 <Layout
@@ -56,8 +37,8 @@ const faqSchema = {
       slug="iepl-vs-iplc-guide"
       breadcrumbName="专线底层科普"
       datePublished="2026-01-20T08:00:00+08:00"
+      dateModified="2026-12-28T13:55:00+08:00"
     />
-    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
   </Fragment>
 
   <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
@@ -283,24 +264,7 @@ const faqSchema = {
         </li>
       </ol>
 
-      <h2 id="section-5" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white pt-6 border-t border-slate-200 dark:border-slate-800">
-        五、 专线技术高频疑难解答（FAQ）
-      </h2>
-      <div class="space-y-4 my-6 not-prose">
-        <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111625]">
-          <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">Q1：既然专线这么好，为什么还有那么多人在用公网直连？</h3>
-          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            核心阻碍在于<strong>成本</strong>。公网直连带宽极其廉价，几美元一个月的 VPS 即可自建；而一条合规的 100Mbps 跨国 IEPL 专线，每月的运营硬成本数以千计。专线适合对稳定性、晚高峰速度、流媒体 4K/8K 解锁和业务生产力有刚性需求的用户。
-          </p>
-        </div>
-
-        <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111625]">
-          <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">Q2：专线落地 IP 会不会经常被 Google 或 ChatGPT 拦截？</h3>
-          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            这取决于机场服务商在海外出口端采购的<strong>落地机房 IP 品质</strong>。高品质专线服务商不仅保证内网传输零丢包，其海外机房通常还接入了原生双 ISP 住宅 IP 与高质量流媒体解锁 DNS，能够完美过掉 OpenAI / Google 的风控；家庭多设备用户也可配合 <a href={`${baseUrl}/posts/openwrt-router-proxy-guide/`} class="text-blue-600 dark:text-blue-400 underline">OpenWrt 软路由透明网关</a> 实现全家无感接入。
-          </p>
-        </div>
-      </div>
+      <ArticleFaq id="section-5" heading="五、 专线技术高频疑难解答（FAQ）" faqs={faqs} />
 
       <!-- Bottom Recommended Posts Grid -->
       <div class="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800 not-prose">

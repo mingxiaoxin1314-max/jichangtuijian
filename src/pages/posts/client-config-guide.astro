@@ -1,7 +1,23 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ArticleSeo from '../../components/ArticleSeo.astro';
+import ArticleFaq from '../../components/ArticleFaq.astro';
 const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const faqs = [
+  {
+    q: "开启 TUN 模式后电脑彻底断网，关掉软件也上不了网怎么办？",
+    a: "这是因为非正常退出导致 Windows 系统的代理注册表未被释放，或未以管理员权限安装 Service Mode（服务模式）。解决步骤：在 Windows 搜索框输入“代理设置”手动关闭系统代理；或以管理员身份运行 Clash Verge Rev 安装服务模式并点击“重置系统网络状态”。"
+  },
+  {
+    q: "为什么国内微信、淘宝有时候会被判定在国外？",
+    a: "请确认客户端处于『规则模式（Rule）』而非『全局模式（Global）』。在规则模式下，基于 GeoIP 数据库，所有境内 IP 和域名（如 .cn、微信、阿里服务）均直接走本地宽带直连，不会消耗机场流量，也不会触发异地登录提示。"
+  },
+  {
+    q: "为什么建议优先选用 Clash Verge Rev 而不是老版 Clash for Windows？",
+    a: "老版 Clash for Windows (CFW) 及其底层 Premium 内核已永久停止维护，存在未修复的安全漏洞且无法支持 VLESS Reality、Hysteria 2 等新协议。Clash Verge Rev 基于开源 Mihomo (Clash.Meta) 内核持续维护，性能更强且原生支持自动规则更新。"
+  }
+];
 
 const howToSchema = {
   "@context": "https://schema.org",
@@ -32,36 +48,6 @@ const howToSchema = {
   ]
 };
 
-const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "开启 TUN 模式后电脑无法上网或网页一直转圈怎么办？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "常见原因有二：一是未以管理员权限安装 Service Mode（服务模式），导致虚拟网卡驱动未正确加载；二是系统原有的系统代理注册表未完全清理。请在软件中先关闭系统代理，安装服务模式后重启客户端即可恢复。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "为什么建议优先选用 Clash Verge Rev 而不是老版 Clash for Windows？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "老版 Clash for Windows (CFW) 及其底层 Premium 内核已在 2023 年底永久停止维护，存在未修复的安全漏洞且无法支持最新的 VLESS Reality、Hysteria 2 等新协议。Clash Verge Rev 由活跃开源社区基于开源 Mihomo (Clash.Meta) 内核维护，性能更强且原生支持暗黑主题与自动规则更新。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "什么是 Fake-IP 模式？它有什么优势？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Fake-IP 模式会在本地拦截系统对域名的 DNS 查询，并瞬间返回一个 198.18.0.0/16 网段的虚假保留 IP，使客户端无需等待真实远端 DNS 解析即可发起连接，将实际解析交由远端海外专线节点执行。这不仅能将网页首包时间缩短 100~300ms，更能彻底根绝本地运营商的 DNS 劫持与污染。"
-      }
-    }
-  ]
-};
 ---
 
 <Layout
@@ -77,9 +63,9 @@ const faqSchema = {
       slug="client-config-guide"
       breadcrumbName="客户端精通指南"
       datePublished="2026-01-25T08:00:00+08:00"
+      dateModified="2026-12-28T13:55:00+08:00"
     />
     <script type="application/ld+json" is:inline set:html={JSON.stringify(howToSchema)} />
-    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
   </Fragment>
 
   <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
@@ -268,24 +254,7 @@ const faqSchema = {
       - 240.0.0.0/4</code></pre>
       </div>
 
-      <h2 id="section-5" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white pt-6 border-t border-slate-200 dark:border-slate-800">
-        五、 常见排错与高频疑难解答（FAQ）
-      </h2>
-      <div class="space-y-4 my-6 not-prose">
-        <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111625]">
-          <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">Q1：开启 TUN 模式后电脑彻底断网，关掉软件也上不了网怎么办？</h3>
-          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            这是因为非正常退出导致 Windows 系统的代理注册表未被释放。解决步骤：在 Windows 搜索框输入“代理设置”，检查“使用代理服务器”开关是否被强行开启，手动将其关闭；或者在 Clash Verge Rev 中点击右上角菜单选择“重置系统网络状态”即可瞬间恢复。
-          </p>
-        </div>
-
-        <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111625]">
-          <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">Q2：为什么国内微信、淘宝有时候会被判定在国外？</h3>
-          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            请确认客户端处于<strong>『规则模式（Rule）』</strong>而非『全局模式（Global）』。在规则模式下，基于 GeoIP 数据库，所有境内 IP 和域名（如 <code>.cn</code>、微信、阿里服务）均直接走本地宽带直连，不会消耗机场流量，也不会触发异地登录提示。
-          </p>
-        </div>
-      </div>
+      <ArticleFaq id="section-5" heading="五、 常见排错与高频疑难解答（FAQ）" faqs={faqs} />
 
       <!-- Bottom Recommended Posts Grid -->
       <div class="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800 not-prose">

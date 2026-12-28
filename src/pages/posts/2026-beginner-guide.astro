@@ -1,46 +1,27 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ArticleSeo from '../../components/ArticleSeo.astro';
+import ArticleFaq from '../../components/ArticleFaq.astro';
 const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "为什么 2026 年选购科学上网服务坚决不推荐直接买年付？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "跨境网络环境存在不可控的政策封锁与骨干网波动风险。绝大多数跑路机场在卷款前都会推出超低折扣的年付活动以迅速套现；月付虽然单月价格略高几元，但能将资金风险控制在单月内，并能随时根据晚高峰实测质量自由切换。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "什么是机场的节点倍率陷阱？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "部分劣质机场通过标榜低月费吸引用户，但其节点列表中大量标注 3x、5x 甚至 10x 扣费倍率。用户看似购买了 100GB 流量，在 5x 节点下使用 20GB 即被扣尽；而标注 0.1x 的节点通常超售数十倍，晚高峰完全断流瘫痪。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "为什么学术科研与 AI 用户更看重住宅 IP 而非超大带宽？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "ChatGPT、Claude、Google Scholar 等服务对机房机柜 IP（Datacenter IP）风控极其严厉，普通数据中心 IP 容易触发高频 Cloudflare 5秒盾甚至账号封禁。原生双 ISP 住宅 IP 欺诈度低，能保证对话长连接与 API 请求稳定。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "如何通过网络特征判断一个机场是否可能在近期跑路？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "出现以下特征需高度警惕：1. 突然推出骨折级永久会员或三年付套餐；2. 客服工单与 Telegram 群组开启全员禁言；3. 晚高峰大面积节点断流超 48 小时未修复；4. 频繁更换收款商户号与入口域名。"
-      }
-    }
-  ]
-};
+const faqs = [
+  {
+    q: "为什么 2027 年选购科学上网服务坚决不推荐直接买年付？",
+    a: "跨境网络环境存在不可控的政策封锁与骨干网波动风险。绝大多数跑路机场在卷款前都会推出超低折扣的年付活动以迅速套现；月付虽然单月价格略高几元，但能将资金风险控制在单月内，并能随时根据晚高峰实测质量自由切换。"
+  },
+  {
+    q: "什么是机场的节点倍率陷阱？",
+    a: "部分劣质机场通过标榜低月费吸引用户，但其节点列表中大量标注 3x、5x 甚至 10x 扣费倍率。用户看似购买了 100GB 流量，在 5x 节点下使用 20GB 即被扣尽；而标注 0.1x 的节点通常超售数十倍，晚高峰完全断流瘫痪。"
+  },
+  {
+    q: "为什么有的机场测速跑满千兆，看 YouTube 却依然转圈？",
+    a: "测速软件（如 Speedtest）通常采用几十个并发连接拉取静态测速包，测试的是短时极限吞吐；而真实流媒体播放依赖单一长连接的稳定性与低丢包率。如果节点丢包率高达 3%~5%，TCP 窗口便会急剧收缩，视频播放器就会频繁缓冲降画质。"
+  },
+  {
+    q: "如何通过网络特征判断一个机场是否可能在近期跑路？",
+    a: "出现以下特征需高度警惕：1. 突然推出骨折级永久会员或三年付套餐；2. 客服工单与 Telegram 群组开启全员禁言；3. 晚高峰大面积节点断流超 48 小时未修复；4. 频繁更换收款商户号与入口域名。"
+  }
+];
 ---
 
 <Layout
@@ -56,8 +37,8 @@ const faqSchema = {
       slug="2026-beginner-guide"
       breadcrumbName="选购避坑指南"
       datePublished="2026-01-15T08:00:00+08:00"
+      dateModified="2026-12-28T13:55:00+08:00"
     />
-    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
   </Fragment>
 
   <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
@@ -257,31 +238,7 @@ const faqSchema = {
         </li>
       </ol>
 
-      <h2 id="section-5" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white pt-6 border-t border-slate-200 dark:border-slate-800">
-        五、 真实用户高频问答（FAQ）
-      </h2>
-      <div class="space-y-4 my-6 not-prose">
-        <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111625]">
-          <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">Q1：为什么有的机场测速跑满千兆，看 YouTube 却依然转圈？</h3>
-          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            测速软件（如 Speedtest）通常采用几十个并发连接拉取静态测速包，测试的是短时极限吞吐；而真实流媒体播放依赖单一长连接的稳定性与低丢包率。如果节点丢包率高达 3%~5%，TCP 窗口便会急剧收缩，即使总带宽有千兆，视频播放器也会频繁缓冲降画质。
-          </p>
-        </div>
-
-        <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111625]">
-          <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">Q2：购买机场订阅时，微信/支付宝付款会有隐私风险吗？</h3>
-          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            正规服务商均接入了第三方发卡平台或境外聚合支付通道，商户账单名称通常为日用品或普通技术服务，不会包含任何敏感字样。对于极其看重个人隐私的用户，可优先挑选支持 USDT (TRC20) 等加密货币支付的高端服务商。
-          </p>
-        </div>
-
-        <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111625]">
-          <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">Q3：节点列表里的“香港原生”、“新加坡落地”是什么意思？</h3>
-          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            “入口”是指你在国内连接的机房（如深圳、广州、上海）；“落地”是指流量经由内网专线穿透后最终访问目标网站的出口机房（如香港、东京、洛杉矶）。“原生”则指该出口 IP 在国际 IP 数据库中归属于当地本地运营商，没有广播跳转，解锁海外本地流媒体（如 Netflix 非自制剧）成功率最高。
-          </p>
-        </div>
-      </div>
+      <ArticleFaq id="section-5" heading="五、 真实用户高频问答（FAQ）" faqs={faqs} />
 
       <!-- Bottom Recommended Posts Grid -->
       <div class="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800 not-prose">

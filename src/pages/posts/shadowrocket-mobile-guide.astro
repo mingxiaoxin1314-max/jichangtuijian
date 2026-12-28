@@ -1,7 +1,23 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ArticleSeo from '../../components/ArticleSeo.astro';
+import ArticleFaq from '../../components/ArticleFaq.astro';
 const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const faqs = [
+  {
+    q: "为什么开启小火箭后，微信、外卖或者淘宝无法正常加载或提示异地登录？",
+    a: "这通常是因为全局路由被误设置成了『代理（Proxy）』全局模式。请在小火箭首页将路由模式切换为『配置（Config）』。在此模式下，系统内置的规则集会自动判定：国内常见域名和中国大陆 IP 均走直连通道，既不消耗代理流量，也完全不影响国内日常 App 的使用与定位。"
+  },
+  {
+    q: "小火箭在后台运行几分钟后自动断开连接，必须重新打开 App 才能上网怎么办？",
+    a: "iOS 系统在低电量模式或内存吃紧时会杀死后台进程。请检查：1. 前往系统『设置』-『电池』，确保未处于低电量模式；2. 前往『通用』-『后台 App 刷新』，确认 Shadowrocket 的刷新权限处于开启状态；3. 检查机场订阅节点是否频繁超时断流，建议使用高 SLA 的 IEPL 物理专线。"
+  },
+  {
+    q: "Shadowrocket 与 Quantumult X（圈叉）以及安卓客户端应该怎么选？",
+    a: "iOS 端 Shadowrocket 易用性极强、支持全协议且傻瓜化程度高，适合 95% 用户；喜欢深度 JS 脚本去广告的极客可选 Quantumult X。安卓端在 2027 年最推荐基于 Mihomo 内核的 Clash Meta for Android (CMFA) 与 NekoBox。"
+  }
+];
 
 const howToSchema = {
   "@context": "https://schema.org",
@@ -27,36 +43,6 @@ const howToSchema = {
   ]
 };
 
-const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "为什么开启小火箭后，微信、外卖或者淘宝无法正常加载或提示异地登录？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "这通常是因为全局路由被误设置成了『代理（Proxy）』全局模式。请在小火箭首页将路由模式切换为『配置（Config）』。在此模式下，系统内置的规则集会自动判定：国内常见域名和中国大陆 IP 均走直连通道，既不消耗代理流量，也完全不影响国内日常 App 的使用与定位。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "小火箭在后台运行几分钟后自动断开连接，必须重新打开 App 才能上网怎么办？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "iOS 系统在低电量模式或内存吃紧时会杀死后台进程。请检查：1. 前往系统『设置』-『电池』，确保未处于低电量模式；2. 前往『通用』-『后台 App 刷新』，确认 Shadowrocket 的刷新权限处于开启状态；3. 检查机场订阅节点是否频繁超时断流，建议使用高 SLA 的 IEPL 物理专线。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Android（安卓）手机目前最推荐使用哪款客户端工具？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "在 2026 年，安卓端最推荐基于开源 Mihomo 内核的 Clash Meta for Android (CMFA) 以及新一代跨平台核心 NekoBox。它们原生支持最新的 VLESS Reality 与 Hysteria 2 协议，并具备分应用代理功能，耗电控制显著优于老旧的 v2rayNG。"
-      }
-    }
-  ]
-};
 ---
 
 <Layout
@@ -72,9 +58,9 @@ const faqSchema = {
       slug="shadowrocket-mobile-guide"
       breadcrumbName="移动端配置指南"
       datePublished="2026-11-24T08:00:00+08:00"
+      dateModified="2026-12-28T13:55:00+08:00"
     />
     <script type="application/ld+json" is:inline set:html={JSON.stringify(howToSchema)} />
-    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
   </Fragment>
 
   <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
@@ -223,24 +209,7 @@ const faqSchema = {
         换用晚高峰 0 丢包的 IEPL 专线后，数据一次性投递成功，手机处理器能够及时进入休眠状态，日常耗电量能直接降低 40% 以上。专线底层架构原理请参阅：<a href={`${baseUrl}/posts/iepl-vs-iplc-guide/`} class="text-blue-600 dark:text-blue-400 font-semibold underline underline-offset-2">《IEPL 与 IPLC 内网专线技术深度科普》</a>。
       </p>
 
-      <h2 id="section-5" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white pt-6 border-t border-slate-200 dark:border-slate-800">
-        五、 移动端用户高频问答（FAQ）
-      </h2>
-      <div class="space-y-4 my-6 not-prose">
-        <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111625]">
-          <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">Q1：在手机上需要经常手动点击测速换节点吗？</h3>
-          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            不需要。优质专线服务商在后台均部署了 BGP 智能路由，通常固定使用延迟最低的 1~2 个香港或日本专线节点即可。频繁切换节点不仅会重置连接握手，还容易导致 Instagram、ChatGPT 等 App 判定登录环境异动。
-          </p>
-        </div>
-
-        <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111625]">
-          <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">Q2：Shadowrocket 与 Quantumult X（圈叉）应该怎么选？</h3>
-          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            Shadowrocket 易用性极强，支持几乎所有协议与一键扫码，傻瓜化程度高，适合 95% 的普通用户；Quantumult X 具备极其强大的 JavaScript 脚本重写与深度策略分流能力，适合喜欢深度折腾去广告、多重重定向的高阶极客。
-          </p>
-        </div>
-      </div>
+      <ArticleFaq id="section-5" heading="五、 移动端用户高频问答（FAQ）" faqs={faqs} />
 
       <!-- Bottom Recommended Posts Grid -->
       <div class="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800 not-prose">

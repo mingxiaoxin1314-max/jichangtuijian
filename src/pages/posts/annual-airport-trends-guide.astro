@@ -1,38 +1,23 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ArticleSeo from '../../components/ArticleSeo.astro';
+import ArticleFaq from '../../components/ArticleFaq.astro';
 const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "2027 年机场推荐应该优先看重哪些硬性指标？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "2027 年挑选稳定机场必须紧盯三大硬指标：1. 底层线路必须是真实 IEPL/IPLC 内网专线（晚高峰丢包率低于 0.2%）；2. 全面支持 VLESS Reality 或 Hysteria 2 等抗深度学习检测协议；3. 针对 ChatGPT/Claude 等 AI 工具提供低欺诈分的双 ISP 原生住宅 IP 落地。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "2027 年还会存在“一元机场”吗？为什么不能买？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "随着国际带宽与原生住宅 IP 采购成本持续走高，2027 年低价一元机场的生存空间被进一步压缩。此类作坊普遍依靠高倍率扣费、极端超售以及公网廉价机房 IP 勉强维持，不仅晚高峰断流严重，还极易在敏感时期批量失联跑路。"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "2027 年主力代理客户端和协议趋势是什么？",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "桌面端以基于 Mihomo 内核的 Clash Verge Rev 以及跨平台核心 Sing-box 为绝对主流；协议层面上，传统的 SSR、老旧 VMess 与无混淆 Shadowsocks 已被淘汰，VLESS+Reality 搭配内网专线与 Hysteria 2 弱网加速成为 2027 年标准配置。"
-      }
-    }
-  ]
-};
+const faqs = [
+  {
+    q: "2027 年机场推荐应该优先看重哪些硬性指标？",
+    a: "2027 年挑选稳定机场必须紧盯三大硬指标：1. 底层线路必须是真实 IEPL/IPLC 内网专线（晚高峰丢包率低于 0.2%）；2. 全面支持 VLESS Reality 或 Hysteria 2 等抗深度学习检测协议；3. 针对 ChatGPT/Claude 等 AI 工具提供低欺诈分的双 ISP 原生住宅 IP 落地。"
+  },
+  {
+    q: "2027 年还会存在“一元机场”吗？为什么不能买？",
+    a: "随着国际带宽与原生住宅 IP 采购成本持续走高，2027 年低价一元机场的生存空间被进一步压缩。此类作坊普遍依靠高倍率扣费、极端超售以及公网廉价机房 IP 勉强维持，不仅晚高峰断流严重，还极易在敏感时期批量失联跑路。"
+  },
+  {
+    q: "2027 年购买机场最稳妥的付费周期与验证方法是什么？",
+    a: "强烈建议新手先购买月付进行至少 7 天的晚高峰（20:30~22:30）真实体验测试，并按 32 线程并发与连续 500 次 ICMP 丢包测试 SOP 验证无误后，再考虑季付或年付锁定优惠。"
+  }
+];
 ---
 
 <Layout
@@ -48,8 +33,8 @@ const faqSchema = {
       slug="annual-airport-trends-guide"
       breadcrumbName="2027 行业趋势白皮书"
       datePublished="2026-12-01T09:00:00+08:00"
+      dateModified="2026-12-28T13:55:00+08:00"
     />
-    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
   </Fragment>
 
   <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
@@ -203,24 +188,7 @@ const faqSchema = {
         </table>
       </div>
 
-      <h2 id="section-5" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white pt-6 border-t border-slate-200 dark:border-slate-800">
-        五、 2027 机场推荐高频问答（FAQ）
-      </h2>
-      <div class="space-y-4 my-6 not-prose">
-        <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111625]">
-          <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">Q1：2027 年购买机场最稳妥的付费周期是什么？</h3>
-          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            依然强烈建议新手先购买<strong>月付</strong>进行至少 7 天的晚高峰（20:30~22:30）真实体验测试，确认丢包率、本地宽带匹配度及流媒体解锁无误后，再考虑季付或年付锁定优惠。
-          </p>
-        </div>
-
-        <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111625]">
-          <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">Q2：如何自己验证新买机场的 2027 实测性能是否虚标？</h3>
-          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            切勿只看单次测速峰值，请按照 <a href={`${baseUrl}/posts/speedtest-methodology/`} class="text-blue-600 dark:text-blue-400 underline">《晚高峰网络测速与性能压力测试方法论》</a> 中的 32 线程并发与连续 500 次 ICMP 丢包测试 SOP 进行验证。
-          </p>
-        </div>
-      </div>
+      <ArticleFaq id="section-5" heading="五、 2027 机场推荐高频问答（FAQ）" faqs={faqs} />
 
       <!-- Bottom CTA Card -->
       <div class="mt-8 p-6 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white not-prose flex flex-col sm:flex-row items-center justify-between gap-4">
